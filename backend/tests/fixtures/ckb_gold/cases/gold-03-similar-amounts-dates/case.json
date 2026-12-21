@@ -1,0 +1,20 @@
+{
+  "case_id": "gold-03-similar-amounts-dates",
+  "scenario_id": "similar_amounts_dates",
+  "question_id": "q-amount-date-disambiguation",
+  "task_type": "disambiguation",
+  "analysis_units": [
+    "assertion",
+    "span"
+  ],
+  "question_text": "????? ??????? ??????? ? ????????? (????? ? ????)?",
+  "documents": [
+    {
+      "document_id": "doc-3a",
+      "version_id": "v1",
+      "path": "documents/doc_a.txt",
+      "role": "payment_order"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

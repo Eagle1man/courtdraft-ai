@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карточки дела — ИИ помощник судьи</title>
+<!--
+  Доска карточек дела.
+
+  Отдельная страница, а не вкладка главной: главный экран отвечает на
+  вопрос «что с проектом», а доска — на вопрос «что в деле ещё не
+  проверено и как это связано». Общий у них только API и шрифт.
+
+  Внешних библиотек нет: ни CDN, ни сборки. Граф рисуется обычным SVG в
+  cards.js — на 8 GB ноутбуке это дешевле любой библиотеки визуализации.
+-->
+<link rel="stylesheet" href="cards.css?v=1.0.0">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark">⚖</span>
+      <div>
+        <h1>Карточки дела</h1>
+        <p class="sub">Очередь проверки: доска по статусам, связи узлов и действия адвоката</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="conn" id="conn" title="Программа работает на этом компьютере">
+        <span class="dot" id="health-dot"></span><span id="health">проверка связи…</span>
+      </span>
+      <button class="btn ghost" id="btn-token" title="Ключ доступа нужен только при AUTH_MODE=local">Ключ</button>
+      <a class="btn ghost" href="pipeline.html" title="Карта этапов дела, узлы и источники">Карта конвейера</a>
+      <a class="btn ghost" href="index.html" title="Вернуться к работе с делом">← К работе</a>
+    </div>
+  </div>
+</header>
+
+<!-- Юридическое предупреждение обязательно на каждом экране (п.70 ТЗ). -->
+<div class="notice" role="note">
+  ⚠ Система показывает карточки для проверки человеком. Подтверждение карточки
+  не является решением суда и не заменяет проверку специалистом.
+</div>
+
+<main class="wrap">
+
+  <section class="toolbar" aria-label="Фильтры очереди">
+    <label>Дело
+      <input id="f-case" list="case-options" placeholder="номер или id дела"
+             autocomplete="off" maxlength="200">
+      <datalist id="case-options"></datalist>
+    </label>
+    <label>Тип
+      <select id="f-type">
+        <option value="">все типы</option>
+      </select>
+    </label>
+    <label>Домен
+      <select id="f-domain">
+        <option value="">оба</option>
+        <option value="civil">гражданский</option>
+        <option value="criminal">уголовный</option>
+      </select>
+    </label>
+    <label class="grow">Поиск по заголовку
+      <input id="f-search" placeholder="часть названия карточки или её id"
+             autocomplete="off">
+    </label>
+    <button class="btn primary" id="btn-refresh" title="Запросить очередь с сервера">Обновить</button>
+    <button class="btn ghost" id="btn-reset" title="Снять все фильтры">Сбросить</button>
+    <button class="btn" id="btn-create" title="Создать карточку вручную">＋ Карточка</button>
+  </section>
+
+  <div class="meta-row">
+    <span id="board-summary" class="muted">Загрузка…</span>
+    <span class="muted small">Порядок в колонках: требует проверки → блокер → дата создания</span>
+  </div>
+
+  <div class="alert" id="board-alert" hidden></div>
+
+  <!-- Колонки строит cards.js: шесть статусов, порядок фиксирован. -->
+  <div class="board" id="board" aria-label="Доска карточек по статусам">
+    <div class="board-empty"><strong>Загрузка…</strong>Запрашиваем очередь карточек.</div>
+  </div>
+
+</main>
+
+<!-- Панель карточки: открывается справа, карточка на доске не теряется. -->
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow">Карточка дела</p>
+        <h2 id="drawer-title">…</h2>
+        <p class="muted small" id="drawer-id"></p>
+      </div>
+      <button class="btn ghost" id="drawer-close" title="Закрыть (Esc)" aria-label="Закрыть карточку">✕</button>
+    </div>
+    <!-- Сообщение о блокере живёт вне прокручиваемого тела: после действия
+         панель перерисовывается, а текст 409 должен остаться на виду. -->
+    <div class="alert" id="drawer-alert" hidden></div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<!-- Создание карточки: без него пустая база выглядит как поломка. -->
+<div class="modal" id="create-modal" hidden>
+  <form class="modal-card" id="create-form" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <div class="modal-head">
+      <div>
+        <h2 id="create-title">Новая карточка</h2>
+        <p class="muted small">Создаётся в статусе «Черновик», версия 1.</p>
+      </div>
+      <button type="button" class="btn ghost" id="create-close" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2">
+        <label>Дело
+          <input id="c-case" required maxlength="200" placeholder="case_…" autocomplete="off">
+        </label>
+        <label>Тип
+          <select id="c-type"></select>
+        </label>
+        <label>Домен
+          <select id="c-domain">
+            <option value="civil">гражданский</option>
+            <option value="criminal">уголовный</option>
+          </select>
+        </label>
+        <label>Приоритет
+          <select id="c-priority">
+            <option value="normal">обычный</option>
+            <option value="blocker">блокер</option>
+            <option value="low">низкий</option>
+          </select>
+        </label>
+      </div>
+      <label>Заголовок
+        <input id="c-title" maxlength="500" placeholder="Коротко: что это за карточка" autocomplete="off">
+      </label>
+      <label>Данные (JSON-объект, необязательно)
+        <textarea id="c-data" rows="4" placeholder='{"amount": 1000, "note": "…"}'></textarea>
+      </label>
+      <label>Источники (JSON-массив, необязательно)
+        <textarea id="c-refs" rows="3" placeholder='[{"document_id": "…", "page": 3}]'></textarea>
+      </label>
+      <div class="alert" id="create-alert" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="create-cancel">Отмена</button>
+        <button type="submit" class="btn primary" id="create-submit">Создать</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="cards.js?v=1.0.0"></script>
+</body>
+</html>

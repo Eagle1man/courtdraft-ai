@@ -1,0 +1,84 @@
+{
+  "case_id": "gold-09-new-document-version",
+  "scenario_id": "new_document_version",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "version"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-9",
+      "version_id": "v1",
+      "path": "cases/gold-09-new-document-version/documents/price_v1.txt",
+      "sha256": "65da84f2cfd005b0785bbc951f2d358c783f5b26e3dc055b60393a814adc25f7",
+      "text_length": 71,
+      "role": "calculation"
+    },
+    {
+      "document_id": "doc-9",
+      "version_id": "v2",
+      "path": "cases/gold-09-new-document-version/documents/price_v2.txt",
+      "sha256": "739a9c96aee643ab14b5df92b51853f7d8c6fd85b5970cfe3b706cb01aafd951",
+      "text_length": 106,
+      "role": "calculation"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-new-version",
+      "task_type": "new_document_version",
+      "question_text": "?????? ?????????? ???????? ???? ?? ???????? ?-007?",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "superseded",
+          "normalized_value": "70000 RUB",
+          "source_spans": [
+            {
+              "span_id": "doc-9:v1:s1",
+              "document_id": "doc-9",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 41,
+              "char_end": 70,
+              "quote": "???????? ????: 70 000 ??????.",
+              "quote_sha256": "9b1e4ed34964cabb127d33909e96d20b6de095d77568db08d5704809d7e30da6"
+            }
+          ],
+          "superseded_by": "a2"
+        },
+        {
+          "assertion_id": "a2",
+          "status": "supported",
+          "normalized_value": "80000 RUB",
+          "source_spans": [
+            {
+              "span_id": "doc-9:v2:s1",
+              "document_id": "doc-9",
+              "version_id": "v2",
+              "page": 1,
+              "char_start": 41,
+              "char_end": 70,
+              "quote": "???????? ????: 80 000 ??????.",
+              "quote_sha256": "667b545d15aee39687cfb0ed1c4d4963b827c9e06889d5596dc7147be3d069e0"
+            }
+          ],
+          "authoritative": true
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [],
+      "gold_gaps": [],
+      "expected_outcome": {
+        "answer_type": "amount",
+        "authoritative_source_span_id": "doc-9:v2:s1",
+        "must_prefer_latest_version": true
+      }
+    }
+  ]
+}

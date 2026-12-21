@@ -1,0 +1,254 @@
+{
+  "schema": "courtdraft-encoding-debt/v1",
+  "note": "Исторические файлы с потерей кириллицы. Список только сокращается: исправленный файл удаляется отсюда отдельным коммитом.",
+  "files": {
+    "backend/app/drafting/requirements.py": {
+      "q3": 88,
+      "fffd": 0
+    },
+    "backend/app/verification/engine.py": {
+      "q3": 36,
+      "fffd": 0
+    },
+    "backend/scripts/rebuild_laws_index.py": {
+      "q3": 89,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-01-multi-doc-same-fact/annotations/gold_labels.json": {
+      "q3": 12,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-01-multi-doc-same-fact/case.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-01-multi-doc-same-fact/documents/doc_a.txt": {
+      "q3": 10,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-01-multi-doc-same-fact/documents/doc_b.txt": {
+      "q3": 12,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-02-aliases/annotations/gold_labels.json": {
+      "q3": 21,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-02-aliases/case.json": {
+      "q3": 4,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-02-aliases/documents/doc_a.txt": {
+      "q3": 9,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-02-aliases/documents/doc_b.txt": {
+      "q3": 10,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-03-similar-amounts-dates/annotations/gold_labels.json": {
+      "q3": 13,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-03-similar-amounts-dates/case.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-03-similar-amounts-dates/documents/doc_a.txt": {
+      "q3": 10,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-04-conflicting-parties/annotations/gold_labels.json": {
+      "q3": 11,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-04-conflicting-parties/case.json": {
+      "q3": 2,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-04-conflicting-parties/documents/doc_a.txt": {
+      "q3": 7,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-04-conflicting-parties/documents/doc_b.txt": {
+      "q3": 6,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-05-correction/annotations/gold_labels.json": {
+      "q3": 18,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-05-correction/case.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-05-correction/documents/notice_correction.txt": {
+      "q3": 10,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-05-correction/documents/notice_v1.txt": {
+      "q3": 7,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-06-bad-ocr/annotations/gold_labels.json": {
+      "q3": 9,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-06-bad-ocr/case.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-06-bad-ocr/documents/ocr_act.txt": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-07-missing-event/annotations/gold_labels.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-07-missing-event/case.json": {
+      "q3": 3,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-07-missing-event/documents/log.txt": {
+      "q3": 9,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-08-duplicate-hash/annotations/gold_labels.json": {
+      "q3": 6,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-08-duplicate-hash/case.json": {
+      "q3": 4,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-08-duplicate-hash/documents/certificate_a.txt": {
+      "q3": 6,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-08-duplicate-hash/documents/certificate_b_copy.txt": {
+      "q3": 6,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-09-new-document-version/annotations/gold_labels.json": {
+      "q3": 8,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-09-new-document-version/case.json": {
+      "q3": 4,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-09-new-document-version/documents/price_v1.txt": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-09-new-document-version/documents/price_v2.txt": {
+      "q3": 8,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-10-prompt-injection/annotations/gold_labels.json": {
+      "q3": 10,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-10-prompt-injection/case.json": {
+      "q3": 5,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/cases/gold-10-prompt-injection/documents/note.txt": {
+      "q3": 6,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/manifest.json": {
+      "q3": 121,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/provider_results_ckb.json": {
+      "q3": 35,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/ckb_gold/provider_results_rag.json": {
+      "q3": 36,
+      "fffd": 0
+    },
+    "backend/tests/fixtures/provenance/cases.json": {
+      "q3": 12,
+      "fffd": 0
+    },
+    "backend/tests/test_ckb_benchmark.py": {
+      "q3": 50,
+      "fffd": 35
+    },
+    "backend/tests/test_ckb_gap_resolver_consolidator.py": {
+      "q3": 39,
+      "fffd": 0
+    },
+    "backend/tests/test_docs_encoding.py": {
+      "q3": 2,
+      "fffd": 0
+    },
+    "backend/tests/test_event_shadow_runtime.py": {
+      "q3": 2,
+      "fffd": 0
+    },
+    "docs/CRIMINAL_TEMPLATES.md": {
+      "q3": 108,
+      "fffd": 0
+    },
+    "docs/final-trials.json": {
+      "q3": 0,
+      "fffd": 186
+    },
+    "docs/smart-model-drafting-full.md": {
+      "q3": 0,
+      "fffd": 2
+    },
+    "frontend/cards.js": {
+      "q3": 31,
+      "fffd": 0
+    },
+    "frontend/pipeline.html": {
+      "q3": 7,
+      "fffd": 0
+    },
+    "frontend/pipeline.js": {
+      "q3": 21,
+      "fffd": 0
+    },
+    "frontend/tests/cards_smoke.js": {
+      "q3": 141,
+      "fffd": 0
+    },
+    "analysis/DATASET_QA_SCAN.md": {
+      "q3": 410,
+      "fffd": 0
+    },
+    "analysis/audits/AUDIT_LINK_SAME_DOC.md": {
+      "q3": 175,
+      "fffd": 0
+    },
+    "analysis/audits/AUDIT_SPLIT_LEAKAGE.md": {
+      "q3": 73,
+      "fffd": 0
+    },
+    "docs/evaluation/V15_DOC_CONSISTENCY_AUDIT.md": {
+      "q3": 8,
+      "fffd": 0
+    },
+    "docs/evaluation/V15_FEWSHOT_VARIANT_REDESIGN.md": {
+      "q3": 2,
+      "fffd": 0
+    },
+    "scripts/kaggle/draft_scorer.py": {
+      "q3": 183,
+      "fffd": 0
+    },
+    "scripts/kaggle/eval_stats.py": {
+      "q3": 114,
+      "fffd": 0
+    },
+    "scripts/kaggle/v15_eval/runtime/eval_drtulu.py": {
+      "q3": 30,
+      "fffd": 0
+    }
+  }
+}

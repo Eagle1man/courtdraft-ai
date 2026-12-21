@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ помощник судьи — проект судебного решения</title>
+<!--
+  Метка версии в ссылках на файлы обязательна.
+
+  Без неё браузер показывает прошлую копию интерфейса: файл правится,
+  сервер отдаёт новый с новым ETag, а страница открывается со старым
+  app.js. На демонстрации заказчику это выглядит как «правка не
+  работает». При смене версии приложения метка меняется здесь же —
+  иначе статику придётся чистить вручную у каждого зрителя.
+-->
+<link rel="stylesheet" href="styles.css?v=0.3.9">
+<style>
+  /* Доска карточек — отдельная страница. Ссылка на неё маленькая и живёт
+     в шапке, чтобы не отвлекать от главного сценария «дело → проект». */
+  .nav-cards {
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9800px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }
+  .nav-cards:hover { background: rgba(255, 255, 255, 0.16); }
+  /* Три ссылки в шапке не помещаются в одну строку на узком экране:
+     разрешаем правому блоку переносить элементы, а не вылезать за край. */
+  .hdr-right { flex-wrap: wrap; justify-content: flex-end; }
+  @media (max-width: 720px) { .nav-cards { display: none; } }
+</style>
+</head>
+<body>
+
+<!--
+  Интерфейс помощника судьи.
+
+  Главное правило продукта — в шапке и в напоминании под ним: система
+  готовит ПРОЕКТ, решение принимает человек.
+
+  Второе правило — аудитория: секретарь и судья не разбираются в IT.
+  Поэтому в тексте интерфейса нет ни одного технического термина:
+  статусы названы словами, ошибки говорят, что делать, а шаги сверху
+  показывают, где пользователь находится.
+-->
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">⚖</span>
+      <div>
+        <h1>ИИ помощник судьи</h1>
+        <p class="sub">Подготовка проекта судебного решения по материалам дела</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="conn" id="conn" title="Программа работает на этом компьютере">
+        <span class="dot" id="health-dot"></span><span id="health">проверка связи…</span>
+      </span>
+      <span class="ver" id="app-ver"></span>
+      <a class="nav-cards" href="cards.html"
+         title="Очередь карточек дела: доска по статусам и граф связей">Карточки дела</a>
+      <a class="nav-cards" href="pipeline.html"
+         title="Карта конвейера: этапы дела, узлы-карточки и источники">Карта конвейера</a>
+      <a class="nav-cards" href="practice.html"
+         title="Опубликованная практика суда и судьи по статье: исходы, апелляция, мотивировки">Практика суда</a>
+      <button class="q" id="btn-student" title="Сменить код участника">код: <b id="student-badge">—</b></button>
+      <button class="q" id="btn-help" title="Как пользоваться программой">?</button>
+    </div>
+  </div>
+</header>
+
+<!-- Помощь: четыре шага простыми словами, без единого термина. -->
+<div class="help" id="help" hidden>
+  <div class="wrap">
+    <h3>Как пользоваться программой</h3>
+    <ol>
+      <li>Слева выберите дело — или создайте новое (кнопка «Создать дело»).</li>
+      <li>Перетащите документы дела в окно «Перетащите документы сюда» — можно несколько файлов сразу.</li>
+      <li>Нажмите «Сформировать проект» и подождите две-три минуты.</li>
+      <li>Прочитайте проект: красные и жёлтые пометки — то, что требует вашей проверки.
+        Спорное можно открыть рядом с исходным документом. Подписываете решение только вы.</li>
+    </ol>
+    <button class="btn close" id="help-close">Понятно, закрыть</button>
+  </div>
+</div>
+
+<div class="notice demo-banner" id="demo-banner" hidden></div>
+      <div class="notice critical-banner" id="critical-banner" hidden></div>
+
+<!-- Код участника спрашивается до начала работы. Без него сервер отдаёт
+     все дела (пустой код = режим администратора), а дело, созданное без
+     кода, становится видно каждому участнику. Поэтому список дел и
+     создание дела без кода недоступны. -->
+<div class="modal" id="student-gate" hidden>
+  <div class="modal-card" style="width: min(460px, 100%)">
+    <div class="modal-head">
+      <div>
+        <h3>Введите код участника</h3>
+        <p class="muted">По нему программа отделяет ваши дела от работ других участников.</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="muted">Код выдаёт организатор теста, например <b>S01</b>. ФИО вводить не нужно.</p>
+      <input type="text" id="gate-student" maxlength="100" placeholder="Код участника"
+             autocomplete="off">
+      <p class="muted" id="gate-error" hidden>
+        Введите код — без него программа не покажет и не создаст ни одного дела.
+      </p>
+      <button class="btn primary full" id="gate-submit" style="margin-top: 12px">Продолжить</button>
+      <button class="btn full" id="gate-forget" style="margin-top: 8px">Выйти (другой участник)</button>
+    </div>
+  </div>
+</div>
+
+<div id="legal-disclaimer-top" data-legal-disclaimer="top"></div>
+
+<div class="wrap">
+
+  <!-- Шаги: где пользователь и что дальше. Считаются в app.js. -->
+  <nav class="steps" id="steps" aria-label="Порядок работы"></nav>
+
+  <div class="layout">
+
+    <!-- ═══ Левая колонка: дела и материалы ═══ -->
+    <div class="col">
+
+      <section class="panel">
+        <div class="pad">
+          <p class="label">Дела</p>
+          <button class="btn primary full" id="btn-new-case">＋ Создать дело</button>
+          <p class="muted" id="new-case-hint">
+            Номер дела и суд подставятся из загруженных материалов.
+          </p>
+
+          <div class="cases" id="case-list">
+            <p class="muted">Загрузка…</p>
+          </div>
+
+          <button class="btn ghost full" id="btn-demo-case"
+                  title="Создать показочное дело с готовыми материалами">
+            или создать демонстрационное дело
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="pad">
+          <p class="label" id="docs-label">Материалы дела</p>
+
+          <div class="drop" id="dropzone" role="button" tabindex="0"
+               title="Нажмите или перетащите файлы мышью">
+            <div class="ic">📎</div>
+            <div class="t">Перетащите документы сюда</div>
+            <div class="h">или нажмите, чтобы выбрать файл<br>
+              PDF, Word, текст — до 50 МБ каждый</div>
+          </div>
+          <input type="file" id="file-input" multiple hidden
+                 accept=".txt,.md,.pdf,.docx,.html,.htm,.json">
+
+          <ul class="docs" id="doc-list">
+            <li class="muted">Дело не выбрано</li>
+          </ul>
+
+          <button class="btn full" id="btn-facts" disabled
+                  title="Извлечь факты из материалов и проверить цитаты по тексту документов">
+            Проверить факты
+          </button>
+          <p class="muted small" id="facts-hint">
+            Суммы, даты, участники и требования — с цитатой из документа.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel" id="masking-panel" hidden>
+        <div class="pad">
+          <p class="label">Защита персональных данных</p>
+          <p class="muted small">Локальное обезличивание перед внешней моделью или передачей копии.</p>
+          <label class="small">Документ или проект
+            <select id="masking-target" class="full"></select>
+          </label>
+          <details class="small">
+            <summary>Категории для маскирования</summary>
+            <div id="masking-categories"></div>
+          </details>
+          <button class="btn full" id="btn-masking-preview" disabled>Проверить и показать маску</button>
+          <div id="masking-result" hidden>
+            <p id="masking-summary" class="small"></p>
+            <div id="masking-findings"></div>
+            <pre id="masked-preview" class="masked-preview"></pre>
+            <label class="small"><input type="checkbox" id="masking-confirm"> Я проверил(а) список и подтверждаю маскирование</label>
+            <div class="row">
+              <button class="btn primary" id="btn-masking-apply" disabled>Применить маскирование</button>
+              <button class="btn ghost" id="btn-masking-download" hidden>Скачать копию</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="passport-panel" hidden>
+        <div class="pad">
+          <p class="label">Паспорт дела</p>
+          <div id="passport-body"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══ Правая колонка: проект ═══ -->
+    <section class="panel main">
+
+      <div class="head">
+        <div>
+          <h2 id="draft-title">Проект не сформирован</h2>
+          <div class="head-meta">
+            <span class="chip grey" id="draft-status" hidden></span>
+            <span class="muted" id="draft-meta">Выберите дело и нажмите «Сформировать проект».</span>
+          </div>
+        </div>
+        <div class="tools">
+          <!-- Вид документа. «Решение суда» — прежнее поведение по умолчанию. -->
+          <label class="kind-switch" title="Что готовим: решение суда или исковое заявление">
+            <span class="muted small">Документ</span>
+            <select id="doc-kind">
+              <option value="judgment">Решение суда</option>
+              <option value="claim">Исковое заявление (истец)</option>
+            </select>
+          </label>
+          <button class="btn" id="btn-feedback" hidden
+                  title="Оставить отзыв о проекте и решении по делу">★ Обратная связь</button>
+          <button class="btn" id="btn-download" hidden
+                  title="Скачать проект в Word (DOCX), оформленный по ГОСТ Р">⬇ Скачать DOCX</button>
+           <select id="export-mode" title="Режим выгрузки" hidden>
+             <option value="draft">черновик</option>
+             <option value="final">финальный</option>
+           </select>
+          <button class="btn primary" id="btn-generate" disabled>Сформировать проект</button>
+        </div>
+      </div>
+
+      <div id="legal-disclaimer-draft" data-legal-disclaimer="draft"></div>
+
+      <div class="export-checklist" id="export-checklist" hidden>
+        <div class="export-checklist-title">Перед экспортом нужно исправить:</div>
+        <ul class="export-checklist-list" id="export-checklist-list"></ul>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="bar"><div class="fill" id="progress-fill"></div></div>
+        <p class="muted" id="progress-text">Формирование…</p>
+      </div>
+
+      <div class="alert" id="alert" hidden></div>
+
+      <!-- Подтверждение судьи: проект появляется только после нажатия
+           «Подтвердить». Пока паузы нет, кнопки скрыты. -->
+      <div class="alert" id="hitl" hidden>
+        <div>
+          <strong>Подтверждение судьи</strong>
+          <p class="muted" id="hitl-status">Проект не создан.</p>
+        </div>
+        <div class="tools">
+          <button class="btn" type="button" id="btn-hitl-start"
+                  title="Подготовить проект с паузой перед созданием">Запросить с подтверждением</button>
+          <button class="btn primary" type="button" id="btn-hitl-approve" hidden
+                  title="Разрешить создание проекта">Подтвердить</button>
+          <button class="btn" type="button" id="btn-hitl-reject" hidden
+                  title="Не создавать проект">Отклонить</button>
+        </div>
+      </div>
+
+      <!-- Четыре счётчика: состояние проекта с одного взгляда. -->
+      <div class="metrics" id="metrics" hidden>
+        <div class="metric"><div class="k">Разделы</div>
+          <div class="v" id="m-sections">—</div></div>
+        <div class="metric" id="metric-issues"><div class="k">Замечания</div>
+          <div class="v" id="m-issues">—</div></div>
+        <div class="metric"><div class="k">Источники</div>
+          <div class="v" id="m-sources">—</div></div>
+        <div class="metric"><div class="k">Версии</div>
+          <div class="v" id="m-versions">—</div></div>
+      </div>
+
+      <!-- Результат проверки: вердикт одной строкой, список замечаний
+           рисуется внутри разделов, к которым они относятся. -->
+      <div class="verify" id="verification" hidden>
+        <span class="ic">⚠</span>
+        <span id="verdict"></span>
+      </div>
+
+      <!--
+        Данные для иска (ст. 131, 132 ГПК РФ). Показываются только в режиме
+        «Исковое заявление». Это вход конструктора: цена, пошлина и
+        подсудность считаются по введённым данным, а не моделью.
+      -->
+      <details class="details-box claim-box" id="claim-box" hidden open>
+        <summary>Данные для искового заявления</summary>
+        <p class="muted small">
+          Заполните, что известно. Пустое поле — пробел в иске, программа его
+          покажет и ничего не придумает. Сначала можно нажать «Проверить и
+          посчитать»: цена иска, пошлина и подсудность будут без вызова модели.
+        </p>
+
+        <div class="claim-suggest" id="claim-suggest" hidden>
+          <div class="claim-suggest-row">
+            <p class="claim-suggest-msg" id="claim-suggest-msg"></p>
+            <button class="btn ghost" type="button" id="btn-claim-suggest">Заполнить из материалов</button>
+          </div>
+          <p class="muted small claim-suggest-missing" id="claim-suggest-missing" hidden></p>
+        </div>
+
+
+        <div class="claim-grid">
+          <label>Суд
+            <input id="claim-court-name" type="text" placeholder="Наименование суда" autocomplete="off">
+          </label>
+          <label>Уровень суда
+            <select id="claim-court-level">
+              <option value="">не указан</option>
+              <option value="district">районный суд</option>
+              <option value="magistrate">мировой судья</option>
+            </select>
+          </label>
+          <label>Адрес суда
+            <input id="claim-court-address" type="text" placeholder="Индекс, город, улица" autocomplete="off">
+          </label>
+          <label>Категория спора
+            <select id="claim-category">
+              <option value="">не указана</option>
+              <option value="loan">заём</option>
+              <option value="housing">ЖКУ</option>
+              <option value="contract_work">подряд / работы</option>
+              <option value="consumer">защита прав потребителей</option>
+              <option value="other">иное</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="label">Истец</p>
+        <div class="claim-grid">
+          <label>ФИО / наименование
+            <input id="claim-plaintiff-name" type="text" autocomplete="off">
+          </label>
+          <label>Адрес
+            <input id="claim-plaintiff-address" type="text" autocomplete="off">
+          </label>
+          <label>Представитель (если есть)
+            <input id="claim-plaintiff-rep" type="text" autocomplete="off">
+          </label>
+        </div>
+
+        <p class="label">Ответчик</p>
+        <div class="claim-grid">
+          <label>ФИО / наименование
+            <input id="claim-defendant-name" type="text" autocomplete="off">
+          </label>
+          <label>Адрес
+            <input id="claim-defendant-address" type="text" autocomplete="off">
+          </label>
+        </div>
+
+        <p class="label">Основание (договор, расписка)</p>
+        <div class="claim-grid">
+          <label>Дата
+            <input id="claim-contract-date" type="text" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+          </label>
+          <label>Номер
+            <input id="claim-contract-number" type="text" autocomplete="off">
+          </label>
+          <label>Предмет
+            <input id="claim-contract-subject" type="text" placeholder="договор займа, услуги ЖКУ…" autocomplete="off">
+          </label>
+        </div>
+
+        <p class="label">Требования <span class="muted small">(суммы — цена иска)</span></p>
+        <div id="claim-demands"></div>
+        <button class="btn ghost" type="button" id="btn-claim-add-demand">＋ Добавить требование</button>
+
+        <p class="label">Обстоятельства <span class="muted small">(каждое — со ссылкой на документ)</span></p>
+        <div id="claim-facts"></div>
+        <button class="btn ghost" type="button" id="btn-claim-add-fact">＋ Добавить обстоятельство</button>
+
+        <p class="label">Приложения <span class="muted small">(по одному в строке)</span></p>
+        <textarea id="claim-attachments" rows="4"
+                  placeholder="Расписка&#10;Расчёт задолженности&#10;Квитанция об уплате госпошлины"></textarea>
+
+        <div class="claim-grid">
+          <label class="claim-check">
+            <input id="claim-pretrial-required" type="checkbox">
+            досудебный порядок обязателен
+          </label>
+          <label class="claim-check">
+            <input id="claim-pretrial-sent" type="checkbox">
+            претензия направлена
+          </label>
+          <label>Дата претензии
+            <input id="claim-pretrial-date" type="text" placeholder="ДД.ММ.ГГГГ" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="alert" id="claim-alert" hidden></div>
+        <div class="claim-actions">
+          <button class="btn ghost" type="button" id="btn-claim-suggest-bottom">Заполнить из материалов</button>
+          <button class="btn" type="button" id="btn-claim-preview">Проверить и посчитать (без модели)</button>
+        </div>
+        <div id="claim-result" hidden></div>
+      </details>
+
+      <div class="sections" id="sections">
+        <p class="muted">Разделы проекта появятся здесь.</p>
+      </div>
+
+      <!-- Мини-агент дозаполнения: 5 вариантов + свой текст на каждое спорное место. -->
+      <details class="details-box" id="suggest-panel" hidden>
+        <summary>Предложения модели: дозаполнить спорные места</summary>
+        <p class="muted small">
+          Помощник проходит по местам, помеченным «требует проверки», и предлагает
+          пять формулировок. Ничего не применяется автоматически: выберите вариант
+          или напишите свой — сохранится новая версия проекта.
+        </p>
+        <div class="suggest-actions">
+          <button class="btn" type="button" id="btn-suggest">Начать проход по спорным местам</button>
+          <span class="muted small" id="suggest-status"></span>
+        </div>
+      </details>
+
+      <!-- Пошаговый wizard: одно проблемное место за раз, 5 вариантов + свой. -->
+      <div class="wizard-backdrop" id="suggest-wizard" hidden>
+        <div class="wizard-card">
+          <div class="wizard-head">
+            <div>
+              <strong id="wizard-title">Предложения модели</strong>
+              <div class="muted small" id="wizard-progress"></div>
+              <input type="text" id="wizard-author" class="wizard-author"
+                     placeholder="ФИО, кто вносит правку" maxlength="200"
+                     autocomplete="off">
+            </div>
+            <button class="btn ghost small" type="button" id="wizard-close">Закрыть</button>
+          </div>
+          <div class="wizard-gaps" id="wizard-gaps"></div>
+          <div class="wizard-body" id="wizard-body"></div>
+          <div class="wizard-actions">
+            <button class="btn ghost" type="button" id="wizard-skip">Пропустить</button>
+            <button class="btn primary" type="button" id="wizard-accept">Принять и далее</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Источники и история версий — сворачиваемые блоки -->
+      <details class="details-box" id="sources" hidden>
+        <summary>Источники, использованные в проекте</summary>
+        <ul id="source-list"></ul>
+      </details>
+
+      <!-- Реестр фактов: что извлечено из материалов и чем это
+           подтверждено. Показывается до проекта — это его основание. -->
+      <details class="details-box" id="facts" hidden>
+        <summary>Факты и источники (<span id="facts-count">0</span>)
+          <span class="chip amber" id="facts-status" hidden></span>
+        </summary>
+        <div class="facts-meta" id="facts-meta"></div>
+        <div id="facts-body"></div>
+      </details>
+
+      <!-- Паспорт-ИИ: дополнительный способ подготовки паспорта.
+           Старый блок «Паспорт дела» остаётся без изменений. -->
+      <button class="btn full" id="btn-passport" hidden>
+        Сформировать паспорт с помощью ИИ
+      </button>
+      <details class="details-box" id="passport" hidden>
+        <summary>
+          Паспорт (ИИ): заполнено
+          <span id="pp-filled">0</span>/<span id="pp-total">0</span>
+          <span class="chip amber" id="pp-conflicts" hidden></span>
+        </summary>
+        <div id="pp-body"></div>
+        <div class="pp-actions">
+          <button class="btn ghost" id="btn-pp-revalidate">Проверить заново</button>
+          <button class="btn primary" id="btn-pp-confirm" disabled>
+            Подтвердить и сохранить паспорт
+          </button>
+        </div>
+        <p class="muted small">
+          ИИ предлагает значения, программа проверяет источники и арифметику.
+          Сохранение создаёт бэкап прежнего паспорта и не заменяет проверку человеком.
+        </p>
+      </details>
+
+      <details class="details-box" id="versions" hidden>
+        <summary>История версий и правок</summary>
+        <ul id="version-list"></ul>
+        <p class="muted small">
+          История версий — рабочие материалы проекта: хранится каждая
+          редакция целиком с автором правки. Режим доступа к этой истории
+          и сроки хранения должны быть определены регламентом суда —
+          вопрос правовой квалификации, см. docs/legal-regime.md.
+        </p>
+      </details>
+
+      <details class="details-box" id="deviations" hidden>
+        <summary>Журнал расхождений (материалы ↔ закон)</summary>
+        <div id="deviations-body"></div>
+      </details>
+
+      <!-- Правка -->
+      <details class="details-box editor" id="editor" hidden>
+        <summary>Внести правку вручную</summary>
+        <p class="muted small">
+          Текст сохраняется целиком как новая версия. Предыдущая версия
+          остаётся без изменений — так юридический акт можно показать
+          в том виде, в каком он был принят.
+        </p>
+        <input type="text" id="edit-author" class="edit-author"
+               placeholder="ФИО, кто вносит правку" maxlength="200"
+               autocomplete="off">
+        <input type="text" id="edit-comment" placeholder="Комментарий к правке">
+        <textarea id="edit-text" rows="12"></textarea>
+        <button class="btn" id="btn-save-edit">Сохранить как новую версию</button>
+        <button class="btn ghost" id="btn-reverify">
+          Проверить заново
+        </button>
+        <p class="muted small">
+          Правка не делает проект проверенным: старый отчёт относится к
+          прежней версии. «Проверить заново» считает отчёт по текущему
+          тексту — статус меняется только по результату проверки.
+        </p>
+      </details>
+
+    </section>
+  </div>
+</div>
+
+<!-- Просмотр материала дела: сверка цитаты с исходным файлом. -->
+<div class="modal" id="doc-viewer" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="doc-viewer-title">Документ</h3>
+        <p class="muted" id="doc-viewer-meta"></p>
+      </div>
+      <button class="btn" id="doc-viewer-close">✕ Закрыть</button>
+    </div>
+    <div class="modal-body" id="doc-viewer-body"></div>
+  </div>
+</div>
+
+<!-- Обратная связь: решение пользователя по делу и его отзыв. -->
+<div class="modal" id="feedback-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3>Обратная связь по делу</h3>
+        <p class="muted">Ваше решение по проекту и замечания. Не вводите персональные данные.</p>
+      </div>
+      <button class="btn" id="feedback-close">✕ Закрыть</button>
+    </div>
+    <div class="modal-body">
+      <label class="label" for="fb-verdict">Решение по проекту</label>
+      <select id="fb-verdict">
+        <option value="ACCEPTED">Принял проект в работу</option>
+        <option value="NEEDS_WORK" selected>Нужна доработка</option>
+        <option value="REJECTED">Отклонил</option>
+      </select>
+
+      <label class="label" for="fb-rating">Оценка проекта</label>
+      <select id="fb-rating">
+        <option value="5">5 — отлично</option>
+        <option value="4">4 — хорошо</option>
+        <option value="3" selected>3 — приемлемо</option>
+        <option value="2">2 — плохо</option>
+        <option value="1">1 — непригодно</option>
+      </select>
+
+      <label class="label" for="fb-name">Кто вы (необязательно)</label>
+      <input type="text" id="fb-name" maxlength="200"
+             placeholder="Студент, преподаватель, судья…">
+
+      <label class="label" for="fb-comment">Отзыв</label>
+      <textarea id="fb-comment" rows="5" maxlength="5000"
+                placeholder="Что получилось, что исправить…"></textarea>
+
+      <div class="alert" id="fb-alert" hidden></div>
+      <button class="btn primary full" id="fb-submit">Отправить отзыв</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span id="foot-privacy">Режим обработки данных загружается…</span>
+    <span>Вопрос? Нажмите «?» рядом с непонятным местом.</span>
+  </div>
+</footer>
+
+<!-- ══ Голосовой ввод (минимальная версия) ═══════════════════════════ -->
+<button class="dictate-fab" id="dictate-fab" title="Диктовать (микрофон)" aria-label="Диктовать">🎤</button>
+<div class="dictate-panel" id="dictate-panel" hidden>
+  <h4>🎤 Диктовать секретарю</h4>
+  <div class="status" id="dictate-status">Нажмите 🎤 и говорите</div>
+  <textarea id="dictate-text" placeholder="Распознанный текст появится здесь — его можно поправить"></textarea>
+  <div class="note">Текст распознаётся на этом компьютере, без интернета. Проверьте его перед использованием.</div>
+  <div class="row">
+    <button class="btn dictate-nav" id="dictate-nav" title="Прокрутить к разделу по голосовой команде">🔎 Найти раздел</button>
+    <button class="btn dictate-insert" id="dictate-insert">Вставить в поле правки</button>
+    <button class="btn dictate-ask" id="dictate-ask" title="Модель предложит правку по открытому разделу">Спросить LLM по этому разделу</button>
+    <button class="btn ghost" id="dictate-clear">Очистить</button>
+  </div>
+  <div class="dictate-proposal" id="dictate-proposal" hidden></div>
+</div>
+
+<script src="app.js?v=0.8.6"></script>
+<script src="passport.js?v=1.0.0"></script>
+<script src="masking.js?v=1.0.0"></script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,691 @@
+{
+  "description": "Синтетические PII-safe кейсы для проверки детерминированного обнаружения противоречий (Phase 5).",
+  "identity_version": "contradiction_v1",
+  "normalization_version": "norm_v1",
+  "cases": [
+    {
+      "id": "date_conflict_contract",
+      "description": "Конфликт даты: два источника в одном деле указывают разные даты договора.",
+      "case_id": "case-c-001",
+      "expected_outcome": "CONTRADICTION",
+      "facts": [
+        {
+          "fact_id": "fact-c-001-a",
+          "case_id": "case-c-001",
+          "fact_type": "contract_date",
+          "statement": "Договор заключён 10.01.2025.",
+          "event_date": "2025-01-10",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б"
+        },
+        {
+          "fact_id": "fact-c-001-b",
+          "case_id": "case-c-001",
+          "fact_type": "contract_date",
+          "statement": "Договор заключён 12.01.2025.",
+          "event_date": "2025-01-12",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-001-a",
+          "case_id": "case-c-001",
+          "document_id": "doc-c-001-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 28,
+          "quote_text": "Договор заключён 10.01.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-001-b",
+          "case_id": "case-c-001",
+          "document_id": "doc-c-001-2",
+          "page_number": 2,
+          "char_start": 15,
+          "char_end": 43,
+          "quote_text": "Договор заключён 12.01.2025.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-001-a",
+          "span_id": "span-c-001-a"
+        },
+        {
+          "fact_id": "fact-c-001-b",
+          "span_id": "span-c-001-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "CONTRADICTS",
+        "detection_method": "rule_date",
+        "status": "open",
+        "review_required": true,
+        "severity": "high",
+        "fact_id_a": "fact-c-001-a",
+        "fact_id_b": "fact-c-001-b",
+        "evidence_id_a": "span-c-001-a",
+        "evidence_id_b": "span-c-001-b",
+        "source_a_ref": {
+          "case_id": "case-c-001",
+          "document_id": "doc-c-001-1",
+          "span_id": "span-c-001-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 28,
+          "quote_hash": "2aef939cee40977a990d4147e01ca61fbc474179ec7083803e2323c1f6b16f4e"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-001",
+          "document_id": "doc-c-001-2",
+          "span_id": "span-c-001-b",
+          "page_number": 2,
+          "char_start": 15,
+          "char_end": 43,
+          "quote_hash": "041130d11485bc8317ad36294c87dfb8b27ae9fcde195675fc36f4c05c7cec6d"
+        },
+        "reason": "date_mismatch"
+      }
+    },
+    {
+      "id": "amount_conflict_payment",
+      "description": "Конфликт суммы: два источника в одном деле указывают разные суммы оплаты.",
+      "case_id": "case-c-002",
+      "expected_outcome": "CONTRADICTION",
+      "facts": [
+        {
+          "fact_id": "fact-c-002-a",
+          "case_id": "case-c-002",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 100000 руб.",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б"
+        },
+        {
+          "fact_id": "fact-c-002-b",
+          "case_id": "case-c-002",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 150000 руб.",
+          "amount_minor_units": 15000000,
+          "currency": "RUB",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-002-a",
+          "case_id": "case-c-002",
+          "document_id": "doc-c-002-1",
+          "page_number": 1,
+          "char_start": 5,
+          "char_end": 34,
+          "quote_text": "Оплата составила 100000 руб.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-002-b",
+          "case_id": "case-c-002",
+          "document_id": "doc-c-002-2",
+          "page_number": 1,
+          "char_start": 20,
+          "char_end": 49,
+          "quote_text": "Оплата составила 150000 руб.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-002-a",
+          "span_id": "span-c-002-a"
+        },
+        {
+          "fact_id": "fact-c-002-b",
+          "span_id": "span-c-002-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "CONTRADICTS",
+        "detection_method": "rule_amount",
+        "status": "open",
+        "review_required": true,
+        "severity": "high",
+        "fact_id_a": "fact-c-002-a",
+        "fact_id_b": "fact-c-002-b",
+        "evidence_id_a": "span-c-002-a",
+        "evidence_id_b": "span-c-002-b",
+        "source_a_ref": {
+          "case_id": "case-c-002",
+          "document_id": "doc-c-002-1",
+          "span_id": "span-c-002-a",
+          "page_number": 1,
+          "char_start": 5,
+          "char_end": 34,
+          "quote_hash": "5730f964df0c9481a8dfc673658cea8546f80744df4ae3a9798c8bdd62071052"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-002",
+          "document_id": "doc-c-002-2",
+          "span_id": "span-c-002-b",
+          "page_number": 1,
+          "char_start": 20,
+          "char_end": 49,
+          "quote_hash": "5d2b8410971ff64dff11e0942f69545a8879c1ac27d4a31bc886cc9c91ed7067"
+        },
+        "reason": "amount_mismatch"
+      }
+    },
+    {
+      "id": "role_actor_conflict_transfer",
+      "description": "Конфликт роли/актора: два источника по-разному указывают, кто передал товар.",
+      "case_id": "case-c-003",
+      "expected_outcome": "CONTRADICTION",
+      "facts": [
+        {
+          "fact_id": "fact-c-003-a",
+          "case_id": "case-c-003",
+          "fact_type": "transfer_actor",
+          "statement": "Товар передала Сторона А.",
+          "actor_text": "Сторона А",
+          "action": "transfer_goods",
+          "event_date": "2025-03-01"
+        },
+        {
+          "fact_id": "fact-c-003-b",
+          "case_id": "case-c-003",
+          "fact_type": "transfer_actor",
+          "statement": "Товар передала Сторона Б.",
+          "actor_text": "Сторона Б",
+          "action": "transfer_goods",
+          "event_date": "2025-03-01"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-003-a",
+          "case_id": "case-c-003",
+          "document_id": "doc-c-003-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 25,
+          "quote_text": "Товар передала Сторона А.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-003-b",
+          "case_id": "case-c-003",
+          "document_id": "doc-c-003-2",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 35,
+          "quote_text": "Товар передала Сторона Б.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-003-a",
+          "span_id": "span-c-003-a"
+        },
+        {
+          "fact_id": "fact-c-003-b",
+          "span_id": "span-c-003-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "CONTRADICTS",
+        "detection_method": "rule_actor",
+        "status": "open",
+        "review_required": true,
+        "severity": "high",
+        "fact_id_a": "fact-c-003-a",
+        "fact_id_b": "fact-c-003-b",
+        "evidence_id_a": "span-c-003-a",
+        "evidence_id_b": "span-c-003-b",
+        "source_a_ref": {
+          "case_id": "case-c-003",
+          "document_id": "doc-c-003-1",
+          "span_id": "span-c-003-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 25,
+          "quote_hash": "d089807ee8ad236265fc89d1b64a45bc88c56eddf1d8fd19c103647062aeb2be"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-003",
+          "document_id": "doc-c-003-2",
+          "span_id": "span-c-003-b",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 35,
+          "quote_hash": "25f7c22e52e14cc6af4fd55e16cd4ed72b94c3ce15aa3e843163851a1c63b3dc"
+        },
+        "reason": "actor_mismatch"
+      }
+    },
+    {
+      "id": "event_conflict_payment_status",
+      "description": "Конфликт события: один источник подтверждает оплату, другой указывает, что оплата не поступила.",
+      "case_id": "case-c-004",
+      "expected_outcome": "CONTRADICTION",
+      "facts": [],
+      "events": [
+        {
+          "event_id": "event-c-004-a",
+          "case_id": "case-c-004",
+          "event_type": "payment",
+          "event_date": "2025-04-05",
+          "actor_text": "Сторона Б",
+          "status_asserted": "completed",
+          "statement": "Оплата поступила 05.04.2025."
+        },
+        {
+          "event_id": "event-c-004-b",
+          "case_id": "case-c-004",
+          "event_type": "payment",
+          "event_date": "2025-04-05",
+          "actor_text": "Сторона Б",
+          "status_asserted": "not_completed",
+          "statement": "Оплата не поступила 05.04.2025."
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-004-a",
+          "case_id": "case-c-004",
+          "document_id": "doc-c-004-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 28,
+          "quote_text": "Оплата поступила 05.04.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-004-b",
+          "case_id": "case-c-004",
+          "document_id": "doc-c-004-2",
+          "page_number": 3,
+          "char_start": 40,
+          "char_end": 72,
+          "quote_text": "Оплата не поступила 05.04.2025.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "event_id": "event-c-004-a",
+          "span_id": "span-c-004-a"
+        },
+        {
+          "event_id": "event-c-004-b",
+          "span_id": "span-c-004-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "CONTRADICTS",
+        "detection_method": "rule_status",
+        "status": "open",
+        "review_required": true,
+        "severity": "critical",
+        "event_id_a": "event-c-004-a",
+        "event_id_b": "event-c-004-b",
+        "evidence_id_a": "span-c-004-a",
+        "evidence_id_b": "span-c-004-b",
+        "source_a_ref": {
+          "case_id": "case-c-004",
+          "document_id": "doc-c-004-1",
+          "span_id": "span-c-004-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 28,
+          "quote_hash": "62a7fbfc5ee86bf1dd9514f0148525faa4b58c7e0405c66d10ebb88af8ee4b22"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-004",
+          "document_id": "doc-c-004-2",
+          "span_id": "span-c-004-b",
+          "page_number": 3,
+          "char_start": 40,
+          "char_end": 72,
+          "quote_hash": "0a4f883dddf27e249497540a29c659adaabee5bb949cdb26bbb07487366fc881"
+        },
+        "reason": "event_status_mismatch"
+      }
+    },
+    {
+      "id": "legal_reference_conflict",
+      "description": "Конфликт правовой ссылки: два источника ссылаются на разные нормы для одного и того же требования.",
+      "case_id": "case-c-005",
+      "expected_outcome": "CONTRADICTION",
+      "facts": [
+        {
+          "fact_id": "fact-c-005-a",
+          "case_id": "case-c-005",
+          "fact_type": "legal_basis",
+          "statement": "Требование основано на п. 1 ст. 393 ГК РФ.",
+          "legal_reference": "п. 1 ст. 393 ГК РФ",
+          "claim_subject": "возмещение убытков"
+        },
+        {
+          "fact_id": "fact-c-005-b",
+          "case_id": "case-c-005",
+          "fact_type": "legal_basis",
+          "statement": "Требование основано на п. 1 ст. 395 ГК РФ.",
+          "legal_reference": "п. 1 ст. 395 ГК РФ",
+          "claim_subject": "возмещение убытков"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-005-a",
+          "case_id": "case-c-005",
+          "document_id": "doc-c-005-1",
+          "page_number": 2,
+          "char_start": 0,
+          "char_end": 43,
+          "quote_text": "Требование основано на п. 1 ст. 393 ГК РФ.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-005-b",
+          "case_id": "case-c-005",
+          "document_id": "doc-c-005-2",
+          "page_number": 1,
+          "char_start": 5,
+          "char_end": 48,
+          "quote_text": "Требование основано на п. 1 ст. 395 ГК РФ.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-005-a",
+          "span_id": "span-c-005-a"
+        },
+        {
+          "fact_id": "fact-c-005-b",
+          "span_id": "span-c-005-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "CONTRADICTS",
+        "detection_method": "rule_reference",
+        "status": "open",
+        "review_required": true,
+        "severity": "medium",
+        "fact_id_a": "fact-c-005-a",
+        "fact_id_b": "fact-c-005-b",
+        "evidence_id_a": "span-c-005-a",
+        "evidence_id_b": "span-c-005-b",
+        "source_a_ref": {
+          "case_id": "case-c-005",
+          "document_id": "doc-c-005-1",
+          "span_id": "span-c-005-a",
+          "page_number": 2,
+          "char_start": 0,
+          "char_end": 43,
+          "quote_hash": "be0f75d3fff93336c7a30d128251e39930c3d2107fdbc4e0d31b09632224c88b"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-005",
+          "document_id": "doc-c-005-2",
+          "span_id": "span-c-005-b",
+          "page_number": 1,
+          "char_start": 5,
+          "char_end": 48,
+          "quote_hash": "b1bccb7422795bec35bea79be690c9442406eda890acedad2ccf2029c6c7e640"
+        },
+        "reason": "legal_reference_mismatch"
+      }
+    },
+    {
+      "id": "same_value_no_contradiction",
+      "description": "Одинаковое значение в двух источниках одного дела: противоречия нет.",
+      "case_id": "case-c-006",
+      "expected_outcome": "NO_CONTRADICTION",
+      "facts": [
+        {
+          "fact_id": "fact-c-006-a",
+          "case_id": "case-c-006",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 100000 руб.",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "actor_text": "Сторона А"
+        },
+        {
+          "fact_id": "fact-c-006-b",
+          "case_id": "case-c-006",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 100000 руб.",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "actor_text": "Сторона А"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-006-a",
+          "case_id": "case-c-006",
+          "document_id": "doc-c-006-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_text": "Оплата составила 100000 руб.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-006-b",
+          "case_id": "case-c-006",
+          "document_id": "doc-c-006-2",
+          "page_number": 4,
+          "char_start": 12,
+          "char_end": 41,
+          "quote_text": "Оплата составила 100000 руб.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-006-a",
+          "span_id": "span-c-006-a"
+        },
+        {
+          "fact_id": "fact-c-006-b",
+          "span_id": "span-c-006-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "NONE",
+        "detection_method": "rule_amount",
+        "status": "not_detected",
+        "review_required": false,
+        "severity": "none",
+        "fact_id_a": "fact-c-006-a",
+        "fact_id_b": "fact-c-006-b",
+        "evidence_id_a": "span-c-006-a",
+        "evidence_id_b": "span-c-006-b",
+        "source_a_ref": {
+          "case_id": "case-c-006",
+          "document_id": "doc-c-006-1",
+          "span_id": "span-c-006-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_hash": "5730f964df0c9481a8dfc673658cea8546f80744df4ae3a9798c8bdd62071052"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-006",
+          "document_id": "doc-c-006-2",
+          "span_id": "span-c-006-b",
+          "page_number": 4,
+          "char_start": 12,
+          "char_end": 41,
+          "quote_hash": "5730f964df0c9481a8dfc673658cea8546f80744df4ae3a9798c8bdd62071052"
+        },
+        "reason": "same_value"
+      }
+    },
+    {
+      "id": "missing_anchor_second_source",
+      "description": "У второй стороны отсутствует якорь источника (нет span/quote provenance) — противоречие без двух источников не создаётся.",
+      "case_id": "case-c-007",
+      "expected_outcome": "REJECTED_MISSING_ANCHOR",
+      "facts": [
+        {
+          "fact_id": "fact-c-007-a",
+          "case_id": "case-c-007",
+          "fact_type": "delivery_date",
+          "statement": "Поставка выполнена 01.05.2025.",
+          "event_date": "2025-05-01"
+        },
+        {
+          "fact_id": "fact-c-007-b",
+          "case_id": "case-c-007",
+          "fact_type": "delivery_date",
+          "statement": "Поставка выполнена 03.05.2025.",
+          "event_date": "2025-05-03"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-007-a",
+          "case_id": "case-c-007",
+          "document_id": "doc-c-007-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 30,
+          "quote_text": "Поставка выполнена 01.05.2025.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-007-a",
+          "span_id": "span-c-007-a"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "NONE",
+        "detection_method": "rule_date",
+        "status": "rejected",
+        "review_required": true,
+        "severity": "none",
+        "fact_id_a": "fact-c-007-a",
+        "fact_id_b": "fact-c-007-b",
+        "evidence_id_a": "span-c-007-a",
+        "evidence_id_b": null,
+        "source_a_ref": {
+          "case_id": "case-c-007",
+          "document_id": "doc-c-007-1",
+          "span_id": "span-c-007-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 30,
+          "quote_hash": "fc25dfee67877e03b306ceb64460d6003434afb78e858fd6643614ec42f920e8"
+        },
+        "source_b_ref": null,
+        "reason": "missing_anchor"
+      }
+    },
+    {
+      "id": "cross_case_amount_conflict_rejected",
+      "description": "Похожие суммы в разных делах не образуют противоречие: cross-case связь запрещена.",
+      "case_id": "case-c-008",
+      "expected_outcome": "REJECTED_CROSS_CASE",
+      "facts": [
+        {
+          "fact_id": "fact-c-008-a",
+          "case_id": "case-c-008",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 100000 руб.",
+          "amount_minor_units": 10000000,
+          "currency": "RUB"
+        },
+        {
+          "fact_id": "fact-c-008-b",
+          "case_id": "case-c-009",
+          "fact_type": "payment_amount",
+          "statement": "Оплата составила 150000 руб.",
+          "amount_minor_units": 15000000,
+          "currency": "RUB"
+        }
+      ],
+      "events": [],
+      "evidence_spans": [
+        {
+          "span_id": "span-c-008-a",
+          "case_id": "case-c-008",
+          "document_id": "doc-c-008-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_text": "Оплата составила 100000 руб.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-c-008-b",
+          "case_id": "case-c-009",
+          "document_id": "doc-c-009-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_text": "Оплата составила 150000 руб.",
+          "status": "available"
+        }
+      ],
+      "links": [
+        {
+          "fact_id": "fact-c-008-a",
+          "span_id": "span-c-008-a"
+        },
+        {
+          "fact_id": "fact-c-008-b",
+          "span_id": "span-c-008-b"
+        }
+      ],
+      "expected": {
+        "contradiction_type": "NONE",
+        "detection_method": "rule_amount",
+        "status": "rejected",
+        "review_required": true,
+        "severity": "none",
+        "fact_id_a": "fact-c-008-a",
+        "fact_id_b": "fact-c-008-b",
+        "evidence_id_a": "span-c-008-a",
+        "evidence_id_b": "span-c-008-b",
+        "source_a_ref": {
+          "case_id": "case-c-008",
+          "document_id": "doc-c-008-1",
+          "span_id": "span-c-008-a",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_hash": "5730f964df0c9481a8dfc673658cea8546f80744df4ae3a9798c8bdd62071052"
+        },
+        "source_b_ref": {
+          "case_id": "case-c-009",
+          "document_id": "doc-c-009-1",
+          "span_id": "span-c-008-b",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 29,
+          "quote_hash": "5d2b8410971ff64dff11e0942f69545a8879c1ac27d4a31bc886cc9c91ed7067"
+        },
+        "reason": "cross_case"
+      }
+    }
+  ]
+}

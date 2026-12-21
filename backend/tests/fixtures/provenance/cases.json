@@ -1,0 +1,105 @@
+{
+  "description": "Синтетические PII-safe кейсы для проверки provenance-инвариантов (offsets/quote/hash/page/version).",
+  "normalization_version": "norm_v1",
+  "cases": [
+    {
+      "id": "exact_cyrillic_page1",
+      "expected": "exact",
+      "description": "Точное совпадение цитаты и среза source_text[start:end].",
+      "source_text": "По договору займа от 10.01.2025 истец передал ответчику 150000 рублей.",
+      "quote": "истец передал ответчику 150000 рублей",
+      "char_start": 32,
+      "char_end": 69,
+      "page_number": 1,
+      "text_hash": "69f671bcf48410d14f376165556d0faf46116c8bac62e9a37493ba8b3f578498",
+      "version": "v1"
+    },
+    {
+      "id": "normalized_whitespace",
+      "expected": "normalized",
+      "description": "Срез содержит лишние пробелы/таб/перенос; после normalize() совпадает с quote.",
+      "source_text": "Ответчик   пояснил, что\tдоговор\nне подписывал.",
+      "quote": "что договор не подписывал",
+      "source_slice": "что\tдоговор\nне подписывал",
+      "char_start": 20,
+      "char_end": 45,
+      "page_number": 1,
+      "text_hash": "7e6d779e3cc017ba9bc9bc6bb024547270dcc91ca5f8ad8ab02a3cf3e93681ea",
+      "version": "v1"
+    },
+    {
+      "id": "unicode_yo_exact_page2",
+      "expected": "exact",
+      "description": "Точное совпадение с символом ё и дефисом; страница 2 (multi-page контекст).",
+      "source_text": "Суд учёл, что акт приёма-передачи оборудования подписан без замечаний.",
+      "quote": "акт приёма-передачи оборудования подписан",
+      "char_start": 14,
+      "char_end": 55,
+      "page_number": 2,
+      "text_hash": "e78aa035420861fbffb16061e9c51c9506c7b5837eb710e1eb5efab7bc835192",
+      "version": "v1"
+    },
+    {
+      "id": "ambiguous_quote",
+      "expected": "ambiguous",
+      "description": "Цитата встречается в source_text более одного раза.",
+      "source_text": "Оплата произведена частично. Оплата произведена повторно 20.02.2025.",
+      "quote": "Оплата произведена",
+      "char_start": 0,
+      "char_end": 18,
+      "page_number": 1,
+      "text_hash": "c2f48c07a8f1b34d6c3bfe7e464584d469faf40dcf89432a8299ccaa90f6e0b9",
+      "version": "v1",
+      "match_count": 2
+    },
+    {
+      "id": "invalid_offset_out_of_range",
+      "expected": "invalid_offset",
+      "description": "char_end выходит за границы source_text.",
+      "source_text": "Решение суда вступило в законную силу.",
+      "quote": "в законную силу",
+      "char_start": 23,
+      "char_end": 999,
+      "page_number": 1,
+      "text_hash": "dc7bf4095adf43b8bd0eda0ad280fd639c2a2c514c0a9165692791b5637c45f0",
+      "version": "v1"
+    },
+    {
+      "id": "empty_quote",
+      "expected": "empty_quote",
+      "description": "Пустая цитата недопустима.",
+      "source_text": "Протокол судебного заседания составлен.",
+      "quote": "",
+      "char_start": 0,
+      "char_end": 0,
+      "page_number": 1,
+      "text_hash": "b67bdcaadb84d20f088f02d8cc9628dae8c8308cbdcb8d0b0c851435438b9658",
+      "version": "v1"
+    },
+    {
+      "id": "multi_page_page3",
+      "expected": "exact",
+      "description": "Точное совпадение на странице 3 (multi-page кейс).",
+      "source_text": "?? ???????? ??? ????????????? ????????? ????????? ?????????-1 (????????????? ??????).",
+      "quote": "????????? ????????? ?????????-1 (????????????? ??????)",
+      "char_start": 30,
+      "char_end": 84,
+      "page_number": 3,
+      "text_hash": "9cf7aea911fa3f9b763e79e9c94f46f5195acc521facd39ea3c780e4096199bf",
+      "version": "v2"
+    },
+    {
+      "id": "normalized_yo",
+      "expected": "normalized",
+      "description": "Цитата использует 'е' вместо 'ё'; normalize() должен привести к совпадению.",
+      "source_text": "Плательщик указал счёт для перечисления денежных средств.",
+      "quote": "указал счет для перечисления",
+      "source_slice": "указал счёт для перечисления",
+      "char_start": 11,
+      "char_end": 39,
+      "page_number": 2,
+      "text_hash": "89a06bc2c31fa5166abed95d09e3a74f9a7727ede6aa69d961a7858d1163bd3c",
+      "version": "v1"
+    }
+  ]
+}

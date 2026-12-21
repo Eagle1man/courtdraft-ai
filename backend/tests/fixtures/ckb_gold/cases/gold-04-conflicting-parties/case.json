@@ -1,0 +1,27 @@
+{
+  "case_id": "gold-04-conflicting-parties",
+  "scenario_id": "conflicting_parties",
+  "question_id": "q-conflict-parties",
+  "task_type": "conflicting_statements",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "conflict"
+  ],
+  "question_text": "???? ?? ????????? ???????? 2024-04-15?",
+  "documents": [
+    {
+      "document_id": "doc-4a",
+      "version_id": "v1",
+      "path": "documents/doc_a.txt",
+      "role": "party_statement"
+    },
+    {
+      "document_id": "doc-4b",
+      "version_id": "v1",
+      "path": "documents/doc_b.txt",
+      "role": "party_statement"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

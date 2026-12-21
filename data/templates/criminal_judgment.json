@@ -1,0 +1,606 @@
+{
+  "id": "criminal_judgment",
+  "name": "Приговор суда первой инстанции (проект)",
+  "domain": "criminal",
+  "stage": "trial_judgment",
+  "stage_label": "Постановление приговора судом первой инстанции",
+  "document_type": "judgment",
+  "description": "Шаблон проекта приговора (обвинительного или оправдательного) по уголовному делу. Только форма; факты, квалификация, наказание и выводы заполняются по материалам дела человеком.",
+  "legal_basis": "УПК РФ (статьи из norm_basis); порядок обжалования — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ",
+  "language": "ru",
+  "notes": "Шаблон задаёт процессуальную форму проекта, а не готовый судебный акт и не юридическое заключение. Факты, доказательства, квалификация, вид и размер наказания, сроки, суммы и процессуальные решения допустимы только при подтверждении материалами дела; при отсутствии источника указывать «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ». Нельзя придумывать ФИО, номера дел, даты, суммы, сроки, составы преступлений и процессуальные события. Нормы-основания в norm_basis приведены только из реестра проекта (registry/upk.json); ссылки на иные статьи УПК РФ в тексте допускаются лишь при подтверждении и иначе заменяются пометкой «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "297",
+      "title": "Законность, обоснованность и справедливость приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "законность, обоснованность, справедливость приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "299",
+      "title": "Вопросы, разрешаемые судом при постановлении приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "перечень вопросов, подлежащих разрешению"
+    },
+    {
+      "code": "УПК",
+      "article": "302",
+      "title": "Виды приговоров",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "структура вводной, описательно-мотивировочной и резолютивной частей"
+    },
+    {
+      "code": "УПК",
+      "article": "304",
+      "title": "Вводная часть приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "содержание вводной части"
+    },
+    {
+      "code": "УПК",
+      "article": "305",
+      "title": "Описательно-мотивировочная часть оправдательного приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "содержание описательно-мотивировочной части обвинительного приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "307",
+      "title": "Описательно-мотивировочная часть обвинительного приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "содержание описательно-мотивировочной части оправдательного приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "308",
+      "title": "Резолютивная часть обвинительного приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "содержание резолютивной части обвинительного приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "309",
+      "title": "Иные вопросы, подлежащие решению в резолютивной части приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "содержание резолютивной части оправдательного приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "310",
+      "title": "Провозглашение приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "решение о мере пресечения при постановлении приговора"
+    }
+  ],
+  "required_elements": [
+    "Суд, место, дата, состав суда, секретарь, стороны (вводная часть) — ст. 304 УПК РФ.",
+    "Описание обвинения/обстоятельств и ссылки на доказательства с источниками — ст. 305/307 УПК РФ (по типу приговора).",
+    "Оценка доказательств и обоснование вывода суда; квалификация только при подтверждённом основании — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ.",
+    "Вопросы, разрешаемые при постановлении приговора — ст. 299 УПК РФ.",
+    "Резолютивная часть: вывод (виновен/оправдан), наказание или освобождение от него (если подтверждено), зачёт срока, мера пресечения до вступления в силу, вещественные доказательства, процессуальные издержки — ст. 308/309/310 УПК РФ.",
+    "Порядок и срок обжалования — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ (номер статьи не подтверждён в реестре проекта).",
+    "Для каждого существенного факта — источник (document_id, страница, абзац/цитата); без источника — «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ»."
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "Суд, место и дата постановления, состав суда, секретарь, стороны, обвинение/квалификация по материалам дела.",
+      "required_fields": [
+        "court_name",
+        "decision_place",
+        "decision_date",
+        "case_number",
+        "judge",
+        "panel",
+        "secretary",
+        "prosecutor",
+        "defendant",
+        "defense_counsel",
+        "victim",
+        "civil_parties",
+        "charge_summary"
+      ],
+      "prompt_hint": "Укажи только данные из материалов дела. Не выдумывай ФИО, даты, номера, состав суда. Если участник или реквизит отсутствует в источниках, ставь «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ». Квалификацию обвинения приводи только по подтверждённому источнику.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "ИМЕНЕМ РОССИЙСКОЙ ФЕДЕРАЦИИ\n\n<<DECISION_PLACE>>    <<DECISION_DATE>>\n\n<<COURT_NAME>> в составе:\nпредседательствующего <<JUDGE>>,\nколлегия/состав (если применимо) <<PANEL>>,\nпри секретаре <<SECRETARY>>,\nс участием государственного обвинителя <<PROSECUTOR>>,\nподсудимого <<DEFENDANT>>,\nзащитника <<DEFENSE_COUNSEL>>,\nпотерпевшего <<VICTIM>>,\nиных участников <<CIVIL_PARTIES>>,\nрассмотрел в открытом судебном заседании уголовное дело № <<CASE_NUMBER>> по обвинению:\n<<CHARGE_SUMMARY>>"
+    },
+    {
+      "key": "descriptive_motivating",
+      "name": "Описательно-мотивировочная часть",
+      "purpose": "Обстоятельства дела, доказательства, оценка доказательств, квалификация, смягчающие/отягчающие обстоятельства, обоснование вывода.",
+      "required_fields": [
+        "circumstances",
+        "prosecution_evidence",
+        "defense_evidence",
+        "evidence_evaluation",
+        "legal_qualification",
+        "mitigating_aggravating",
+        "fact_sources"
+      ],
+      "prompt_hint": "Опирайся только на подтверждённые фрагменты. Каждый существенный факт снабди source_refs. Не придумывай доказательства, экспертизы, показания, суммы, даты и события. Если тип приговора (обвинительный/оправдательный) не подтверждён, укажи оба варианта как «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ» и не делай окончательного вывода. Квалификацию и наказание не подбирай без подтверждённого правового основания.",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "legal_position",
+        "unresolved"
+      ],
+      "skeleton": "1. Обстоятельства дела (по материалам):\n<<CIRCUMSTANCES>>\n\n2. Доказательства стороны обвинения:\n<<PROSECUTION_EVIDENCE>>\n\n3. Доказательства стороны защиты:\n<<DEFENSE_EVIDENCE>>\n\n4. Оценка доказательств судом:\n<<EVIDENCE_EVALUATION>>\n\n5. Правовая квалификация (только при подтверждённом основании):\n<<LEGAL_QUALIFICATION>>\n\n6. Смягчающие и отягчающие обстоятельства (при наличии подтверждения):\n<<MITIGATING_AGGRAVATING>>\n\n7. Источники фактов (документ, страница, абзац, цитата):\n<<FACT_SOURCES>>"
+    },
+    {
+      "key": "operative",
+      "name": "Резолютивная часть",
+      "purpose": "Вывод суда, наказание/освобождение, зачёт срока, мера пресечения, вещественные доказательства, издержки, порядок обжалования.",
+      "required_fields": [
+        "verdict",
+        "sentence_terms",
+        "term_credit",
+        "pretrial_measure_after_verdict",
+        "material_evidence_decision",
+        "procedural_costs",
+        "appeal_procedure"
+      ],
+      "prompt_hint": "Не выбирай обвинительный или оправдательный исход без подтверждённого результата. Не указывай сроки, размеры наказания, суммы взысканий, если их нет в материалах. Порядок и срок апелляционного обжалования указывай только с пометкой «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ», если точная норма не подтверждена в реестре проекта.",
+      "evidence_categories": [
+        "legal_position",
+        "case_facts",
+        "unresolved"
+      ],
+      "skeleton": "На основании изложенного, руководствуясь нормами УПК РФ (см. norm_basis; иные нормы — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ), суд\nПРИГОВОРИЛ:\n\n1. Вывод суда (виновен/оправдан — по подтверждённому результату):\n<<VERDICT>>\n\n2. Наказание / освобождение от наказания (только при подтверждении):\n<<SENTENCE_TERMS>>\n\n3. Зачёт срока содержания под стражей / домашнего ареста / иного периода (если применимо):\n<<TERM_CREDIT>>\n\n4. Мера пресечения до вступления приговора в законную силу:\n<<PRETRIAL_MEASURE_AFTER_VERDICT>>\n\n5. Судьба вещественных доказательств:\n<<MATERIAL_EVIDENCE_DECISION>>\n\n6. Процессуальные издержки:\n<<PROCEDURAL_COSTS>>\n\n7. Порядок и срок обжалования:\n<<APPEAL_PROCEDURE>>"
+    },
+    {
+      "key": "signature",
+      "name": "Подпись",
+      "purpose": "Дата и подпись судьи (председательствующего).",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Дата и подпись — только из подтверждённых данных. Не подставляй вымышленные ФИО.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "Председательствующий: <<SIGNATORY>>\n__________________ (подпись)\n\n<<DATE>>"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<COURT_NAME>>",
+      "field": "court_name",
+      "description": "Наименование суда",
+      "required": true
+    },
+    {
+      "key": "<<DECISION_PLACE>>",
+      "field": "decision_place",
+      "description": "Место постановления приговора",
+      "required": true
+    },
+    {
+      "key": "<<DECISION_DATE>>",
+      "field": "decision_date",
+      "description": "Дата постановления приговора",
+      "required": true
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<JUDGE>>",
+      "field": "judge",
+      "description": "Председательствующий судья",
+      "required": true
+    },
+    {
+      "key": "<<PANEL>>",
+      "field": "panel",
+      "description": "Состав суда/коллегия (если применимо)",
+      "required": false
+    },
+    {
+      "key": "<<SECRETARY>>",
+      "field": "secretary",
+      "description": "Секретарь судебного заседания",
+      "required": true
+    },
+    {
+      "key": "<<PROSECUTOR>>",
+      "field": "prosecutor",
+      "description": "Государственный обвинитель/прокурор (если участвовал)",
+      "required": false
+    },
+    {
+      "key": "<<DEFENDANT>>",
+      "field": "defendant",
+      "description": "Подсудимый (ФИО/обозначение по материалам)",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL>>",
+      "field": "defense_counsel",
+      "description": "Защитник",
+      "required": false
+    },
+    {
+      "key": "<<VICTIM>>",
+      "field": "victim",
+      "description": "Потерпевший (если есть)",
+      "required": false
+    },
+    {
+      "key": "<<CIVIL_PARTIES>>",
+      "field": "civil_parties",
+      "description": "Гражданский истец/ответчик/иные участники (если есть)",
+      "required": false
+    },
+    {
+      "key": "<<CHARGE_SUMMARY>>",
+      "field": "charge_summary",
+      "description": "Суть обвинения/квалификация по подтверждённым материалам",
+      "required": true
+    },
+    {
+      "key": "<<CIRCUMSTANCES>>",
+      "field": "circumstances",
+      "description": "Обстоятельства дела, установленные/проверяемые по материалам",
+      "required": true
+    },
+    {
+      "key": "<<PROSECUTION_EVIDENCE>>",
+      "field": "prosecution_evidence",
+      "description": "Доказательства обвинения со ссылками на источники",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_EVIDENCE>>",
+      "field": "defense_evidence",
+      "description": "Доказательства защиты со ссылками на источники",
+      "required": false
+    },
+    {
+      "key": "<<EVIDENCE_EVALUATION>>",
+      "field": "evidence_evaluation",
+      "description": "Оценка и анализ доказательств",
+      "required": true
+    },
+    {
+      "key": "<<LEGAL_QUALIFICATION>>",
+      "field": "legal_qualification",
+      "description": "Правовая квалификация (только подтверждённая) или пометка о проверке",
+      "required": true
+    },
+    {
+      "key": "<<MITIGATING_AGGRAVATING>>",
+      "field": "mitigating_aggravating",
+      "description": "Смягчающие/отягчающие обстоятельства (при подтверждении)",
+      "required": false
+    },
+    {
+      "key": "<<FACT_SOURCES>>",
+      "field": "fact_sources",
+      "description": "Источники фактов: document_id, page, paragraph, quote",
+      "required": true
+    },
+    {
+      "key": "<<VERDICT>>",
+      "field": "verdict",
+      "description": "Вывод суда: виновен/оправдан — только по подтверждённому результату",
+      "required": true
+    },
+    {
+      "key": "<<SENTENCE_TERMS>>",
+      "field": "sentence_terms",
+      "description": "Наказание/освобождение от наказания (только подтверждённые данные)",
+      "required": true
+    },
+    {
+      "key": "<<TERM_CREDIT>>",
+      "field": "term_credit",
+      "description": "Зачёт срока (если применимо и подтверждено)",
+      "required": false
+    },
+    {
+      "key": "<<PRETRIAL_MEASURE_AFTER_VERDICT>>",
+      "field": "pretrial_measure_after_verdict",
+      "description": "Мера пресечения до вступления приговора в силу",
+      "required": true
+    },
+    {
+      "key": "<<MATERIAL_EVIDENCE_DECISION>>",
+      "field": "material_evidence_decision",
+      "description": "Судьба вещественных доказательств",
+      "required": true
+    },
+    {
+      "key": "<<PROCEDURAL_COSTS>>",
+      "field": "procedural_costs",
+      "description": "Процессуальные издержки",
+      "required": true
+    },
+    {
+      "key": "<<APPEAL_PROCEDURE>>",
+      "field": "appeal_procedure",
+      "description": "Порядок и срок обжалования (при неподтверждённой норме — пометка о проверке)",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата подписания",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "Подпись председательствующего",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "ЧТО НУЖНО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Подтвердить состав суда, секретаря, стороны и дату/место по протоколу и материалам дела.",
+      "Проверить, что каждый факт и доказательство имеют источник (document_id, страница, абзац/цитата).",
+      "Проверить квалификацию, вид/размер наказания, зачёт сроков и издержки — только по подтверждённым данным.",
+      "Проверить вывод (обвинительный/оправдательный) и резолютивную часть на соответствие ст. 299, 307-310 УПК РФ.",
+      "Проверить судьбу вещественных доказательств и меру пресечения до вступления в силу.",
+      "Проверить порядок и срок апелляционного обжалования: номер статьи не подтверждён в реестре проекта — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ.",
+      "Убедиться, что в тексте нет выдуманных ФИО, номеров дел, дат, сумм, сроков и составов преступления."
+    ]
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Поля шаблона criminal_judgment",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "court_name",
+      "decision_place",
+      "decision_date",
+      "case_number",
+      "judge",
+      "secretary",
+      "defendant",
+      "charge_summary",
+      "circumstances",
+      "prosecution_evidence",
+      "evidence_evaluation",
+      "legal_qualification",
+      "fact_sources",
+      "verdict",
+      "sentence_terms",
+      "pretrial_measure_after_verdict",
+      "material_evidence_decision",
+      "procedural_costs",
+      "appeal_procedure",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "decision_place": {
+        "type": "string",
+        "minLength": 1
+      },
+      "decision_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "judge": {
+        "type": "string",
+        "minLength": 1
+      },
+      "panel": {
+        "type": "string"
+      },
+      "secretary": {
+        "type": "string",
+        "minLength": 1
+      },
+      "prosecutor": {
+        "type": "string"
+      },
+      "defendant": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defense_counsel": {
+        "type": "string"
+      },
+      "victim": {
+        "type": "string"
+      },
+      "civil_parties": {
+        "type": "string"
+      },
+      "charge_summary": {
+        "type": "string",
+        "minLength": 1
+      },
+      "circumstances": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "prosecution_evidence": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "defense_evidence": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "evidence_evaluation": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "legal_qualification": {
+        "type": "string",
+        "minLength": 1
+      },
+      "mitigating_aggravating": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "fact_sources": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document_id",
+            "quote"
+          ],
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "paragraph": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "verdict": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sentence_terms": {
+        "type": "string",
+        "minLength": 1
+      },
+      "term_credit": {
+        "type": "string"
+      },
+      "pretrial_measure_after_verdict": {
+        "type": "string",
+        "minLength": 1
+      },
+      "material_evidence_decision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "procedural_costs": {
+        "type": "string",
+        "minLength": 1
+      },
+      "appeal_procedure": {
+        "type": "string",
+        "minLength": 1
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Пункты для блока «ЧТО НУЖНО ПРОВЕРИТЬ» в конце проекта.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-11",
+  "evidence_categories": {
+    "case_metadata": "Номер уголовного дела, суд, состав, дата, стадия",
+    "participants": "Стороны и их процессуальное положение",
+    "case_facts": "Факты по делу с источниками",
+    "evidence": "Доказательства и их оценка",
+    "legal_position": "Правовая позиция / основания / доводы",
+    "unresolved": "Пробелы и вопросы без ответа"
+  }
+}

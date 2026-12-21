@@ -1,0 +1,11 @@
+{
+  "prompt_id": "claim_support",
+  "version": 1,
+  "description": "Judge whether evidence supports a claim (entailment/neutral/contradiction framing).",
+  "template": "Доказательство:\n{premise}\n\nТезис:\n{hypothesis}\n\nВерни ТОЛЬКО JSON: {{\"label\": \"entailment|neutral|contradiction\", \"score\": 0..1}}.",
+  "variables": ["premise", "hypothesis"],
+  "schema_ref": null,
+  "tags": ["support", "nli"],
+  "created_at": "2026-11-16",
+  "notes": "Optional local NLI backend; deterministic support_check remains the default."
+}

@@ -1,0 +1,121 @@
+# Локальный compose для CourtDraft AI.
+# Запуск: docker compose up -d --build
+# Проверка конфига: docker compose config
+#
+# Важно: compose предназначен для локальной проверки/демо. Не публикуйте порты
+# наружу и не используйте AUTH_MODE=off в сети. Реальные секреты задаются через
+# .env или переменные окружения, а не дефолтами в compose.
+
+name: courtdraft
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: courtdraft-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-courtdraft}
+      POSTGRES_USER: ${POSTGRES_USER:-courtdraft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    # Порт Postgres намеренно не публикуется наружу: доступ только внутри сети compose.
+    # Для локальной отладки можно временно добавить "127.0.0.1:5432:5432".
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    container_name: courtdraft-qdrant
+    restart: unless-stopped
+    # Порты Qdrant намеренно не публикуются наружу: доступ только внутри сети compose.
+    # Для локальной отладки можно временно добавить "127.0.0.1:6333:6333".
+    volumes:
+      - qdrant_data:/qdrant/storage
+    # В образе qdrant нет curl/wget, поэтому healthcheck использует bash + /dev/tcp
+    # по HTTP-порту 6333 (доступен в официальном образе qdrant).
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: courtdraft-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    # Публикуем backend только на localhost хоста.
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Сервисные адреса внутри compose-сети переопределяют localhost из .env.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-courtdraft}
+      POSTGRES_USER: ${POSTGRES_USER:-courtdraft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-courtdraft}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-courtdraft}
+      QDRANT_MODE: server
+      QDRANT_URL: http://qdrant:6333
+      # Ollama работает вне compose (обычно на хосте с GPU). На Docker Desktop
+      # Windows/Mac доступен host.docker.internal; на Linux может потребоваться
+      # extra_hosts или явный OLLAMA_BASE_URL в .env.
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-mock}
+      OLLAMA_ENABLED: ${OLLAMA_ENABLED:-false}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+      STORAGE_DIR: /data/cases
+      DOCUMENTS_DIR: /data/cases/documents
+      APP_ENV: ${APP_ENV:-development}
+    volumes:
+      - backend_data:/data
+    extra_hosts:
+      # Для Linux, где host.docker.internal не определён по умолчанию.
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # curl в python:3.12-slim не установлен, поэтому используем stdlib.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: courtdraft-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Публикуем UI только на localhost хоста. Frontend проксирует /api в backend.
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  backend_data:

@@ -1,0 +1,68 @@
+[project]
+name = "correspondent"
+version = "0.1.0"
+description = "Модуль «Корреспондент»: сбор свежих редакций норм и судебной практики по публичным источникам"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7,<3"]
+readme = "README.md"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+# Раскладка плоская: имена файлов заданы спецификацией (correspondent/models.py и т.д.).
+# Пакетом оформлен только каталог адаптеров.
+[tool.setuptools]
+py-modules = [
+    "bundle",
+    "cli",
+    "db",
+    "decision_template",
+    "exchange",
+    "judge_practice",
+    "manifest",
+    "models",
+    "nightly",
+    "pravo_diff",
+    "queue",
+    "sanitizer",
+]
+packages = ["adapters"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+# Плоская раскладка: `queue` — модуль проекта, а не стандартный.
+known-first-party = [
+    "adapters",
+    "bundle",
+    "cli",
+    "db",
+    "decision_template",
+    "exchange",
+    "judge_practice",
+    "manifest",
+    "models",
+    "nightly",
+    "pravo_diff",
+    "queue",
+    "sanitizer",
+    "tests",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true

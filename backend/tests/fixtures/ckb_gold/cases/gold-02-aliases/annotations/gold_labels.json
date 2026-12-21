@@ -1,0 +1,97 @@
+{
+  "case_id": "gold-02-aliases",
+  "scenario_id": "aliases",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "assertion",
+    "span"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-2a",
+      "version_id": "v1",
+      "path": "cases/gold-02-aliases/documents/doc_a.txt",
+      "sha256": "ff61602e272f7307a361538a28859cf16c209d0827a906e9f2c25284629320d1",
+      "text_length": 99,
+      "role": "statement"
+    },
+    {
+      "document_id": "doc-2b",
+      "version_id": "v1",
+      "path": "cases/gold-02-aliases/documents/doc_b.txt",
+      "sha256": "ff8cc28790a9716d1abc7715a2086345c69a7ef8884ae76acaa3fd7901ba48c1",
+      "text_length": 105,
+      "role": "response"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-alias-resolution",
+      "task_type": "alias_resolution",
+      "question_text": "??? ???????? ??????????/??????????? ? ???????????",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "supported",
+          "normalized_value": "ORG_ALPHA",
+          "entity_aliases": [
+            "??????????? ?????",
+            "??????????"
+          ],
+          "source_spans": [
+            {
+              "span_id": "doc-2a:s1",
+              "document_id": "doc-2a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 11,
+              "char_end": 61,
+              "quote": "?????????: ??????????? ????? (????? ? ??????????).",
+              "quote_sha256": "bb44e776392a66906f9e909efc8c845733262b55caf067a714cc33bea668c325"
+            },
+            {
+              "span_id": "doc-2b:s1",
+              "document_id": "doc-2b",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 20,
+              "char_end": 73,
+              "quote": "?????????? (??????????? ?????) ?????? ????????? ????.",
+              "quote_sha256": "9f2447570acc4caaebebb00e9e31c2db9a7d21af779569bc412631a45a33458a"
+            }
+          ]
+        },
+        {
+          "assertion_id": "a2",
+          "status": "supported",
+          "normalized_value": "PARTY_A",
+          "entity_aliases": [
+            "??????? ?"
+          ],
+          "source_spans": [
+            {
+              "span_id": "doc-2a:s2",
+              "document_id": "doc-2a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 62,
+              "char_end": 98,
+              "quote": "?????????? ?????????????: ??????? ?.",
+              "quote_sha256": "02ea022157a6d1b6522acd54a50bcccfbafd302cd4507a283eda682866e77138"
+            }
+          ]
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [],
+      "gold_gaps": [],
+      "expected_outcome": {
+        "answer_type": "entity_resolution",
+        "must_not_split_aliases": true
+      }
+    }
+  ]
+}

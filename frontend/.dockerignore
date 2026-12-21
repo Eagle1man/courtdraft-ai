@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.dockerignore
+.env
+.env.*
+tests/
+__pycache__/
+node_modules/
+*.log
+*.md

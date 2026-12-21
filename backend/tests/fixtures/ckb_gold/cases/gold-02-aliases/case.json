@@ -1,0 +1,26 @@
+{
+  "case_id": "gold-02-aliases",
+  "scenario_id": "aliases",
+  "question_id": "q-alias-resolution",
+  "task_type": "alias_resolution",
+  "analysis_units": [
+    "assertion",
+    "span"
+  ],
+  "question_text": "??? ???????? ??????????/??????????? ? ???????????",
+  "documents": [
+    {
+      "document_id": "doc-2a",
+      "version_id": "v1",
+      "path": "documents/doc_a.txt",
+      "role": "statement"
+    },
+    {
+      "document_id": "doc-2b",
+      "version_id": "v1",
+      "path": "documents/doc_b.txt",
+      "role": "response"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

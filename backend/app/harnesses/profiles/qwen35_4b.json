@@ -1,0 +1,45 @@
+{
+  "harness_id": "qwen35_4b",
+  "status": "draft",
+  "blocked_reason": "model_revision_quantization_chat_template_and_measured_context_budget_not_pinned",
+  "model": {
+    "model_id": "Qwen/Qwen3.5-4B",
+    "revision": "UNPINNED",
+    "tokenizer_id": "Qwen/Qwen3.5-4B",
+    "adapter_id": null,
+    "quantization": null,
+    "backend": "ollama"
+  },
+  "runtime": {
+    "backend": "ollama",
+    "max_context_tokens": null,
+    "max_output_tokens": null,
+    "timeout_seconds": null
+  },
+  "harness": {
+    "version": "0.1.0",
+    "capability_library_version": "0.1.0",
+    "state_schema_version": 1,
+    "flags": {
+      "require_provenance": true,
+      "require_human_approval": true,
+      "allow_external_llm": false
+    }
+  },
+  "budgets": {},
+  "metadata": {
+    "family": "qwen",
+    "target": "compact_local",
+    "ollama_tag": "qwen3.5:4b",
+    "tokenizer_path": null,
+    "measurement_required": [
+      "pinned_revision",
+      "quantization",
+      "tokenizer_chat_template",
+      "measured_context_budget",
+      "measured_output_budget",
+      "latency_timeout"
+    ],
+    "runnable": false
+  }
+}

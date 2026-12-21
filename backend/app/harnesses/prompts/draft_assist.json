@@ -1,0 +1,11 @@
+{
+  "prompt_id": "draft_assist",
+  "version": 1,
+  "description": "Draft scaffold assistant: compose sections from case context without inventing facts.",
+  "template": "Ты помогаешь юристу составить черновик. Используй только факты из контекста, не выдумывай. Контекст:\n{context}\n\nВерни структурированный черновик с разделами.",
+  "variables": ["context"],
+  "schema_ref": null,
+  "tags": ["drafting"],
+  "created_at": "2026-11-16",
+  "notes": "Scaffold only; legal review is mandatory."
+}

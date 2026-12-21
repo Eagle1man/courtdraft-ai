@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практика суда и судьи по составу — ИИ помощник судьи</title>
+<!--
+  Аналитика опубликованной практики: суд, судья, статья, годы.
+
+  Это не прогноз исхода и не оценка судьи. Страница показывает только то,
+  что вернул сервер: доли исходов, результаты апелляции, повторяющиеся
+  мотивировки и реквизиты актов. Если данных нет — так и написано, без
+  достраивания примеров.
+
+  Внешних библиотек нет: обычный HTML, CSS и ES2020. Диаграммы — полосы
+  на CSS, потому что для трёх-четырёх долей библиотека графиков дороже,
+  чем польза от неё.
+-->
+<link rel="stylesheet" href="practice.css?v=1.0.0">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark">⚖</span>
+      <div>
+        <h1>Практика суда и судьи по составу</h1>
+        <p class="sub">Опубликованные акты: исходы, апелляция и типичные мотивировки</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="conn" id="conn" title="Программа работает на этом компьютере">
+        <span class="dot" id="health-dot"></span><span id="health">проверка связи…</span>
+      </span>
+      <button class="btn ghost" id="btn-token" type="button"
+              title="Ключ доступа нужен только при AUTH_MODE=local">Ключ</button>
+      <a class="btn ghost" href="cards.html" title="Очередь проверки карточек">Карточки</a>
+      <a class="btn ghost" href="pipeline.html" title="Карта этапов дела и источники">Карта конвейера</a>
+      <a class="btn ghost" href="index.html" title="Вернуться к работе с делом">← К работе</a>
+    </div>
+  </div>
+</header>
+
+<!-- Юридическое предупреждение обязательно на каждом экране (п.70 ТЗ). -->
+<div class="notice" role="note">
+  ⚠ Аналитика опубликованных актов — ориентир для проверки, а не прогноз исхода
+  дела. Решение по конкретному делу принимает человек; выводы требуют проверки
+  специалистом.
+</div>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">Аналитика, не прогноз</p>
+      <h2 id="hero-title">Что уже решили суды по этой статье</h2>
+      <p class="hero-text">
+        Сводка по опубликованным судебным актам: как распределились исходы,
+        чем заканчивалась апелляция и какие формулировки повторяются в
+        мотивировочной части. Это ориентир для проверки, а не предсказание
+        результата вашего дела.
+      </p>
+    </div>
+    <aside class="hero-aside" aria-label="Что показывает страница">
+      <p class="hero-stamp">ориентир, не прогноз</p>
+      <ul>
+        <li>доли исходов по актам</li>
+        <li>результаты апелляции</li>
+        <li>повторяющиеся мотивировки</li>
+      </ul>
+    </aside>
+  </section>
+
+  <form class="filters" id="filters" autocomplete="off" novalidate
+        aria-describedby="filter-help">
+    <label class="field-court"><span class="label-text">Суд <span class="req" aria-hidden="true">*</span></span>
+      <input id="f-court" name="court" maxlength="300" aria-required="true"
+             placeholder="например, Арбитражный суд города Москвы">
+    </label>
+    <label class="field-judge"><span class="label-text">Судья <span class="opt">необязательно</span></span>
+      <input id="f-judge" name="judge" maxlength="200"
+             placeholder="ФИО судьи">
+    </label>
+    <label class="field-article"><span class="label-text">Статья <span class="req" aria-hidden="true">*</span></span>
+      <input id="f-article" name="article" maxlength="200" aria-required="true"
+             placeholder="например, 1102 ГК РФ">
+    </label>
+    <label class="field-year"><span class="label-text">Год с</span>
+      <input id="f-year-from" name="year_from" type="number" inputmode="numeric"
+             min="1900" max="2100" step="1" placeholder="2019">
+    </label>
+    <label class="field-year"><span class="label-text">по</span>
+      <input id="f-year-to" name="year_to" type="number" inputmode="numeric"
+             min="1900" max="2100" step="1" placeholder="2024">
+    </label>
+    <div class="filter-actions">
+      <button class="btn primary" id="btn-show" type="submit"
+              title="Показать аналитику по заданным фильтрам">Показать</button>
+      <button class="btn ghost" id="btn-reset" type="button"
+              title="Очистить фильтры и вернуться к пустому экрану">Сбросить</button>
+    </div>
+  </form>
+  <p class="filter-help" id="filter-help">
+    Суд и статья обязательны. Без судьи показывается практика суда по статье;
+    годы сужают выборку и не обязательны.
+  </p>
+
+  <div class="status-row">
+    <span id="result-status" class="status" aria-live="polite">
+      Задайте суд и статью — покажем сводку по опубликованным актам.
+    </span>
+    <span id="result-scope" class="scope"></span>
+  </div>
+
+  <div class="alert" id="page-alert" role="alert" hidden></div>
+
+  <!-- Дисклеймер всегда на экране: до запроса — общий, после ответа —
+       текст сервера. Пустое место здесь не остаётся никогда. -->
+  <div class="disclaimer" id="disclaimer" role="note">
+    <span class="disc-icon" aria-hidden="true">§</span>
+    <p id="disclaimer-text">Аналитика опубликованных актов; ориентир для
+      проверки, не прогноз исхода дела.</p>
+  </div>
+
+  <!-- Если судья не найден, сервер сообщает judge_matched=false. Плашка
+       стоит вне блока результатов: она нужна и при пустой выборке. -->
+  <div class="alert warn" id="judge-fallback" role="status" hidden></div>
+
+  <div class="state idle" id="state" aria-live="polite">
+    <div class="state-icon" id="state-icon" aria-hidden="true">⌕</div>
+    <strong id="state-title">Данных ещё нет</strong>
+    <p id="state-text">Заполните суд и статью, при необходимости — судью и
+      годы, затем нажмите «Показать».</p>
+    <button class="btn ghost" id="state-retry" type="button" hidden>Повторить запрос</button>
+  </div>
+
+  <div id="results" hidden>
+
+    <div class="analytics-grid">
+
+      <section class="panel panel-total" aria-labelledby="total-title">
+        <p class="panel-kicker" id="total-title">Всего актов</p>
+        <p class="big" id="stat-total">0</p>
+        <p class="panel-caption" id="stat-caption">в выборке</p>
+        <p class="stance">ориентир, не прогноз</p>
+      </section>
+
+      <section class="panel" aria-labelledby="outcomes-title">
+        <div class="panel-head">
+          <h3 id="outcomes-title">Исходы</h3>
+          <span class="panel-note" id="outcomes-note"></span>
+        </div>
+        <div class="segbar" id="outcomes-bar" role="img"
+             aria-label="Распределение исходов"></div>
+        <ul class="legend" id="outcomes-legend"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="appeal-title">
+        <div class="panel-head">
+          <h3 id="appeal-title">Апелляция</h3>
+          <span class="panel-note" id="appeal-note"></span>
+        </div>
+        <div class="segbar" id="appeal-bar" role="img"
+             aria-label="Результаты апелляции"></div>
+        <ul class="legend" id="appeal-legend"></ul>
+      </section>
+
+    </div>
+
+    <section class="panel panel-motivations" aria-labelledby="motivations-title">
+      <div class="panel-head">
+        <div>
+          <h3 id="motivations-title">Типичные мотивировки</h3>
+          <p class="panel-sub">Повторяющиеся формулировки из текстов актов.
+            Приведены как есть; оценка судьи здесь не даётся.</p>
+        </div>
+        <span class="count-pill" id="motivations-count" title="Сколько мотивировок вернул сервер">0</span>
+      </div>
+      <ul class="motivations-list" id="motivations-list"></ul>
+      <p class="empty-inline" id="motivations-empty" hidden>
+        Сервер не вернул повторяющихся мотивировок по этой выборке.
+      </p>
+    </section>
+
+    <section class="acts-section" aria-labelledby="acts-title">
+      <div class="acts-head">
+        <h3 id="acts-title">Акты <span class="count-pill" id="acts-count">0</span></h3>
+        <span class="scope" id="acts-order"></span>
+      </div>
+      <div class="acts-list" id="acts-list"></div>
+      <p class="empty-inline" id="acts-empty" hidden>
+        Сервер указал акты в сводке, но не передал их реквизиты для списка.
+      </p>
+    </section>
+
+  </div>
+
+  <p class="page-foot">
+    Показаны только сведения из ответа сервера. Страница не добавляет акты,
+    цитаты и нормы от себя; непроверенное остаётся непроверенным.
+  </p>
+
+</main>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="practice.js?v=1.0.0"></script>
+</body>
+</html>

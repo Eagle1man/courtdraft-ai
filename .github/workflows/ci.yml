@@ -1,0 +1,95 @@
+name: CI
+
+# CI для CourtDraft AI: линтер, типы, тесты и smoke-проверка миграций.
+# Работает только в MOCK/dev-режиме, без облачных LLM и без внешних сервисов.
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+# Не держим параллельные запуски для одной ветки/PR: новый запуск отменяет старый.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Общие безопасные настройки окружения для тестов/проверок.
+# Секреты не используются; реальные провайдеры и GPU не задействуются.
+env:
+  APP_ENV: development
+  LICENSE_REQUIRED: "false"
+  LLM_PROVIDER: mock
+  EMBEDDING_PROVIDER: mock
+  OLLAMA_ENABLED: "false"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUTF8: "1"
+
+jobs:
+  lint-type-test:
+    name: Линтер, типы и тесты
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Получение кода
+        uses: actions/checkout@v4
+
+      - name: Установка Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Установка зависимостей backend[dev]
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Проверка Ruff (app, tests, alembic)
+        run: ruff check app tests alembic
+
+      - name: Проверка типов mypy
+        run: mypy app
+
+      # Быстрый тестовый прогон без integration/e2e-маркеров и без GPU/внешних сервисов.
+      - name: Тесты pytest
+        run: pytest -q -m "not integration and not e2e"
+
+  migration-smoke:
+    name: Smoke-проверка миграций
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Получение кода
+        uses: actions/checkout@v4
+
+      - name: Установка Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Установка зависимостей backend[dev]
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      # Скрипт создаётся отдельной задачей; проверяет применимость Alembic-миграций.
+      - name: Запуск migration smoke
+        working-directory: ${{ github.workspace }}
+        run: python scripts/migration_smoke.py

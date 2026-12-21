@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CKB Gold Manifest",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": true,
+    "required": [
+      "case_id",
+      "question_id",
+      "task_type",
+      "analysis_units",
+      "version",
+      "split",
+      "input_refs",
+      "gold_refs",
+      "expected_spans",
+      "gold_spans",
+      "expected_conflicts",
+      "expected_gaps",
+      "expected_gap",
+      "adjudication_status",
+      "scenario_id",
+      "owner_decision",
+      "gold_labels_path",
+      "documents"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "question_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "task_type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "scenario_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "owner_decision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "analysis_units": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "enum": [
+            "assertion",
+            "event",
+            "span",
+            "conflict",
+            "version",
+            "safety",
+            "document",
+            "gap"
+          ]
+        }
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "split": {
+        "type": "string",
+        "enum": [
+          "dev",
+          "holdout",
+          "smoke"
+        ]
+      },
+      "adjudication_status": {
+        "type": "string",
+        "enum": [
+          "draft_synthetic",
+          "draft",
+          "adjudicated",
+          "disputed",
+          "accepted",
+          "deprecated"
+        ]
+      },
+      "gold_labels_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input_refs": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "document_id",
+            "version_id"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "gold_refs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "document_id",
+            "source_span_id"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_span_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "expected_spans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "document_id",
+            "source_span_id",
+            "quote"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_span_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quote": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "gold_spans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "span_id",
+            "document_id",
+            "version_id",
+            "page",
+            "char_start",
+            "char_end",
+            "quote",
+            "quote_sha256"
+          ],
+          "properties": {
+            "span_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "char_start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "char_end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "quote": {
+              "type": "string"
+            },
+            "quote_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      },
+      "expected_conflicts": {
+        "type": "array"
+      },
+      "expected_gaps": {
+        "type": "array"
+      },
+      "expected_gap": {
+        "type": "boolean"
+      },
+      "documents": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "document_id",
+            "version_id",
+            "path",
+            "sha256",
+            "text_length",
+            "role"
+          ],
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "text_length": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "notes": {
+        "type": "string"
+      }
+    }
+  }
+}

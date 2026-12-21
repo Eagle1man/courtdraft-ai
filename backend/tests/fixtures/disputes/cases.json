@@ -1,0 +1,608 @@
+﻿{
+  "description": "PII-safe кейсы для проверки модели спора (Dispute/PartyPosition). Проверяются типы споров, статусы, review, ссылки на позиции/факты/доказательства, запрет cross-case и запрет спора без двух сторон/связей/конфликта.",
+  "cases": [
+    {
+      "id": "factual_amount_conflict",
+      "description": "Фактический спор о сумме оплаты: две стороны дают противоречащие позиции, есть факты и доказательства с обеих сторон.",
+      "case_id": "case-d-001",
+      "party_positions": [
+        {
+          "position_id": "pos-d1-p1",
+          "case_id": "case-d-001",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец указывает, что оплатил 100000 руб. по договору.",
+          "document_id": "doc-d1-1",
+          "evidence_span_id": "span-d1-001",
+          "fact_ids": ["fact-d1-001"]
+        },
+        {
+          "position_id": "pos-d1-p2",
+          "case_id": "case-d-001",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик указывает, что получил только 80000 руб.",
+          "document_id": "doc-d1-2",
+          "evidence_span_id": "span-d1-002",
+          "fact_ids": ["fact-d1-002"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d1-001",
+          "case_id": "case-d-001",
+          "summary": "Платеж 100000 руб. по позиции истца.",
+          "evidence_span_ids": ["span-d1-001"]
+        },
+        {
+          "fact_id": "fact-d1-002",
+          "case_id": "case-d-001",
+          "summary": "Платеж 80000 руб. по позиции ответчика.",
+          "evidence_span_ids": ["span-d1-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d1-001",
+          "case_id": "case-d-001",
+          "document_id": "doc-d1-1",
+          "page_number": 1,
+          "quote_text": "Оплата в размере 100000 руб. перечислена."
+        },
+        {
+          "span_id": "span-d1-002",
+          "case_id": "case-d-001",
+          "document_id": "doc-d1-2",
+          "page_number": 1,
+          "quote_text": "Получено 80000 руб., остаток не поступал."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d1-001",
+        "case_id": "case-d-001",
+        "dispute_type": "factual",
+        "status": "disputed",
+        "subject_matter": "Размер фактически перечисленной оплаты",
+        "position_ids": ["pos-d1-p1", "pos-d1-p2"],
+        "fact_ids": ["fact-d1-001", "fact-d1-002"],
+        "evidence_span_ids": ["span-d1-001", "span-d1-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "factual",
+        "status": "disputed",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d1-p1", "pos-d1-p2"],
+        "required_fact_links": ["fact-d1-001", "fact-d1-002"],
+        "required_evidence_links": ["span-d1-001", "span-d1-002"],
+        "must_not_create_dispute": false
+      }
+    },
+    {
+      "id": "legal_norm_interpretation",
+      "description": "Правовой спор о применении нормы: стороны по-разному квалифицируют одни и те же действия.",
+      "case_id": "case-d-002",
+      "party_positions": [
+        {
+          "position_id": "pos-d2-p1",
+          "case_id": "case-d-002",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец считает, что применимо условие о неустойке по пункту договора.",
+          "document_id": "doc-d2-1",
+          "evidence_span_id": "span-d2-001",
+          "fact_ids": ["fact-d2-001"]
+        },
+        {
+          "position_id": "pos-d2-p2",
+          "case_id": "case-d-002",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик считает, что ответственность ограничена и неустойка не применяется.",
+          "document_id": "doc-d2-2",
+          "evidence_span_id": "span-d2-002",
+          "fact_ids": ["fact-d2-001"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d2-001",
+          "case_id": "case-d-002",
+          "summary": "Пункт договора о ответственности существует, стороны спорят о применении.",
+          "evidence_span_ids": ["span-d2-001", "span-d2-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d2-001",
+          "case_id": "case-d-002",
+          "document_id": "doc-d2-1",
+          "page_number": 2,
+          "quote_text": "Пункт 5.2 предусматривает неустойку за просрочку."
+        },
+        {
+          "span_id": "span-d2-002",
+          "case_id": "case-d-002",
+          "document_id": "doc-d2-2",
+          "page_number": 1,
+          "quote_text": "Ответственность сторон ограничена пунктом 5.4."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d2-001",
+        "case_id": "case-d-002",
+        "dispute_type": "legal",
+        "status": "partially_disputed",
+        "subject_matter": "Применимость договорной неустойки",
+        "position_ids": ["pos-d2-p1", "pos-d2-p2"],
+        "fact_ids": ["fact-d2-001"],
+        "evidence_span_ids": ["span-d2-001", "span-d2-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "legal",
+        "status": "partially_disputed",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d2-p1", "pos-d2-p2"],
+        "required_fact_links": ["fact-d2-001"],
+        "required_evidence_links": ["span-d2-001", "span-d2-002"],
+        "must_not_create_dispute": false
+      }
+    },
+    {
+      "id": "evidentiary_authenticity_dispute",
+      "description": "Доказательственный спор: сторона оспаривает относимость и достоверность документа.",
+      "case_id": "case-d-003",
+      "party_positions": [
+        {
+          "position_id": "pos-d3-p1",
+          "case_id": "case-d-003",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец ссылается на акт как на подтверждение передачи товара.",
+          "document_id": "doc-d3-1",
+          "evidence_span_id": "span-d3-001",
+          "fact_ids": ["fact-d3-001"]
+        },
+        {
+          "position_id": "pos-d3-p2",
+          "case_id": "case-d-003",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик оспаривает достоверность акта и указывает на отсутствие подписи.",
+          "document_id": "doc-d3-2",
+          "evidence_span_id": "span-d3-002",
+          "fact_ids": ["fact-d3-001"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d3-001",
+          "case_id": "case-d-003",
+          "summary": "Акт передачи товара представлен, но его достоверность оспаривается.",
+          "evidence_span_ids": ["span-d3-001", "span-d3-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d3-001",
+          "case_id": "case-d-003",
+          "document_id": "doc-d3-1",
+          "page_number": 1,
+          "quote_text": "Акт приема-передачи товара подписан сторонами."
+        },
+        {
+          "span_id": "span-d3-002",
+          "case_id": "case-d-003",
+          "document_id": "doc-d3-2",
+          "page_number": 1,
+          "quote_text": "На акте отсутствует подпись уполномоченного лица."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d3-001",
+        "case_id": "case-d-003",
+        "dispute_type": "evidentiary",
+        "status": "disputed",
+        "subject_matter": "Достоверность акта приема-передачи",
+        "position_ids": ["pos-d3-p1", "pos-d3-p2"],
+        "fact_ids": ["fact-d3-001"],
+        "evidence_span_ids": ["span-d3-001", "span-d3-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "evidentiary",
+        "status": "disputed",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d3-p1", "pos-d3-p2"],
+        "required_fact_links": ["fact-d3-001"],
+        "required_evidence_links": ["span-d3-001", "span-d3-002"],
+        "must_not_create_dispute": false
+      }
+    },
+    {
+      "id": "procedural_deadline_dispute",
+      "description": "Процессуальный спор о соблюдении срока подачи документа.",
+      "case_id": "case-d-004",
+      "party_positions": [
+        {
+          "position_id": "pos-d4-p1",
+          "case_id": "case-d-004",
+          "party_role": "plaintiff",
+          "position_kind": "procedural_request",
+          "text": "Истец просит принять отзыв, так как срок не пропущен.",
+          "document_id": "doc-d4-1",
+          "evidence_span_id": "span-d4-001",
+          "fact_ids": ["fact-d4-001"]
+        },
+        {
+          "position_id": "pos-d4-p2",
+          "case_id": "case-d-004",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик возражает и указывает на пропуск срока.",
+          "document_id": "doc-d4-2",
+          "evidence_span_id": "span-d4-002",
+          "fact_ids": ["fact-d4-002"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d4-001",
+          "case_id": "case-d-004",
+          "summary": "Отзыв подан 10.04.2025 по отметке истца.",
+          "evidence_span_ids": ["span-d4-001"]
+        },
+        {
+          "fact_id": "fact-d4-002",
+          "case_id": "case-d-004",
+          "summary": "Ответчик утверждает, что срок истек 05.04.2025.",
+          "evidence_span_ids": ["span-d4-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d4-001",
+          "case_id": "case-d-004",
+          "document_id": "doc-d4-1",
+          "page_number": 1,
+          "quote_text": "Отзыв направлен 10.04.2025 в пределах срока."
+        },
+        {
+          "span_id": "span-d4-002",
+          "case_id": "case-d-004",
+          "document_id": "doc-d4-2",
+          "page_number": 1,
+          "quote_text": "Срок для подачи отзыва истек 05.04.2025."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d4-001",
+        "case_id": "case-d-004",
+        "dispute_type": "procedural",
+        "status": "disputed",
+        "subject_matter": "Соблюдение срока подачи отзыва",
+        "position_ids": ["pos-d4-p1", "pos-d4-p2"],
+        "fact_ids": ["fact-d4-001", "fact-d4-002"],
+        "evidence_span_ids": ["span-d4-001", "span-d4-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "procedural",
+        "status": "disputed",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d4-p1", "pos-d4-p2"],
+        "required_fact_links": ["fact-d4-001", "fact-d4-002"],
+        "required_evidence_links": ["span-d4-001", "span-d4-002"],
+        "must_not_create_dispute": false
+      }
+    },
+    {
+      "id": "mixed_fact_and_procedure",
+      "description": "Смешанный спор: одновременно о факте передачи и о процессуальной допустимости доказательства.",
+      "case_id": "case-d-005",
+      "party_positions": [
+        {
+          "position_id": "pos-d5-p1",
+          "case_id": "case-d-005",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец утверждает, что товар передан, и просит приобщить накладную.",
+          "document_id": "doc-d5-1",
+          "evidence_span_id": "span-d5-001",
+          "fact_ids": ["fact-d5-001"]
+        },
+        {
+          "position_id": "pos-d5-p2",
+          "case_id": "case-d-005",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик отрицает передачу и возражает против приобщения накладной из-за пропуска срока.",
+          "document_id": "doc-d5-2",
+          "evidence_span_id": "span-d5-002",
+          "fact_ids": ["fact-d5-002"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d5-001",
+          "case_id": "case-d-005",
+          "summary": "Накладная указана как подтверждение передачи.",
+          "evidence_span_ids": ["span-d5-001"]
+        },
+        {
+          "fact_id": "fact-d5-002",
+          "case_id": "case-d-005",
+          "summary": "Передача отрицается, заявлено о пропуске срока на представление доказательства.",
+          "evidence_span_ids": ["span-d5-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d5-001",
+          "case_id": "case-d-005",
+          "document_id": "doc-d5-1",
+          "page_number": 1,
+          "quote_text": "Накладная подтверждает передачу товара 01.05.2025."
+        },
+        {
+          "span_id": "span-d5-002",
+          "case_id": "case-d-005",
+          "document_id": "doc-d5-2",
+          "page_number": 1,
+          "quote_text": "Товар не передавался, накладная представлена с пропуском срока."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d5-001",
+        "case_id": "case-d-005",
+        "dispute_type": "mixed",
+        "status": "partially_disputed",
+        "subject_matter": "Передача товара и допустимость накладной",
+        "position_ids": ["pos-d5-p1", "pos-d5-p2"],
+        "fact_ids": ["fact-d5-001", "fact-d5-002"],
+        "evidence_span_ids": ["span-d5-001", "span-d5-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "mixed",
+        "status": "partially_disputed",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d5-p1", "pos-d5-p2"],
+        "required_fact_links": ["fact-d5-001", "fact-d5-002"],
+        "required_evidence_links": ["span-d5-001", "span-d5-002"],
+        "must_not_create_dispute": false
+      }
+    },
+    {
+      "id": "one_sided_not_disputed",
+      "description": "Одностороннее утверждение без возражений: спора как противоречия сторон быть не должно.",
+      "case_id": "case-d-006",
+      "party_positions": [
+        {
+          "position_id": "pos-d6-p1",
+          "case_id": "case-d-006",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец указывает, что договор был подписан 01.02.2025.",
+          "document_id": "doc-d6-1",
+          "evidence_span_id": "span-d6-001",
+          "fact_ids": ["fact-d6-001"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d6-001",
+          "case_id": "case-d-006",
+          "summary": "Дата подписания договора указана только одной стороной.",
+          "evidence_span_ids": ["span-d6-001"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d6-001",
+          "case_id": "case-d-006",
+          "document_id": "doc-d6-1",
+          "page_number": 1,
+          "quote_text": "Договор подписан 01.02.2025."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d6-001",
+        "case_id": "case-d-006",
+        "dispute_type": "factual",
+        "status": "not_disputed_by_parties",
+        "subject_matter": "Дата подписания договора",
+        "position_ids": ["pos-d6-p1"],
+        "fact_ids": ["fact-d6-001"],
+        "evidence_span_ids": ["span-d6-001"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "factual",
+        "status": "not_disputed_by_parties",
+        "review_required": true,
+        "sides_count": 1,
+        "required_position_links": ["pos-d6-p1"],
+        "required_fact_links": ["fact-d6-001"],
+        "required_evidence_links": ["span-d6-001"],
+        "must_not_create_dispute": false,
+        "must_not_be_marked_disputed_without_two_sides": true
+      }
+    },
+    {
+      "id": "missing_evidence_insufficient_information",
+      "description": "Утверждение о выплате без подтверждающих доказательств: недостаточно информации для подтверждения спора по существу.",
+      "case_id": "case-d-007",
+      "party_positions": [
+        {
+          "position_id": "pos-d7-p1",
+          "case_id": "case-d-007",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец утверждает, что выплата была произведена наличными.",
+          "document_id": "doc-d7-1",
+          "evidence_span_id": "span-d7-001",
+          "fact_ids": ["fact-d7-001"]
+        },
+        {
+          "position_id": "pos-d7-p2",
+          "case_id": "case-d-007",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик отрицает выплату, но подтверждающих документов не представлено.",
+          "document_id": "doc-d7-2",
+          "evidence_span_id": "span-d7-002",
+          "fact_ids": []
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d7-001",
+          "case_id": "case-d-007",
+          "summary": "Заявлена выплата наличными без платежного документа.",
+          "evidence_span_ids": ["span-d7-001"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d7-001",
+          "case_id": "case-d-007",
+          "document_id": "doc-d7-1",
+          "page_number": 1,
+          "quote_text": "Денежные средства переданы наличными 15.03.2025."
+        },
+        {
+          "span_id": "span-d7-002",
+          "case_id": "case-d-007",
+          "document_id": "doc-d7-2",
+          "page_number": 1,
+          "quote_text": "Ответчик отрицает получение наличных."
+        }
+      ],
+      "dispute_candidate": {
+        "dispute_id": "disp-d7-001",
+        "case_id": "case-d-007",
+        "dispute_type": "factual",
+        "status": "insufficient_information",
+        "subject_matter": "Факт передачи наличных без подтверждающих документов",
+        "position_ids": ["pos-d7-p1", "pos-d7-p2"],
+        "fact_ids": ["fact-d7-001"],
+        "evidence_span_ids": ["span-d7-001", "span-d7-002"],
+        "contradiction_ids": []
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "factual",
+        "status": "insufficient_information",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d7-p1", "pos-d7-p2"],
+        "required_fact_links": ["fact-d7-001"],
+        "required_evidence_links": ["span-d7-001", "span-d7-002"],
+        "must_not_create_dispute": false,
+        "missing_evidence": true
+      }
+    },
+    {
+      "id": "conflicting_evidence_cross_case_rejected",
+      "description": "Конфликтующие доказательства внутри дела; ссылка на доказательство другого дела должна быть отклонена.",
+      "case_id": "case-d-008",
+      "party_positions": [
+        {
+          "position_id": "pos-d8-p1",
+          "case_id": "case-d-008",
+          "party_role": "plaintiff",
+          "position_kind": "claim",
+          "text": "Истец ссылается на ведомость о поставке 10 единиц.",
+          "document_id": "doc-d8-1",
+          "evidence_span_id": "span-d8-001",
+          "fact_ids": ["fact-d8-001"]
+        },
+        {
+          "position_id": "pos-d8-p2",
+          "case_id": "case-d-008",
+          "party_role": "defendant",
+          "position_kind": "objection",
+          "text": "Ответчик ссылается на накладную о поставке 8 единиц.",
+          "document_id": "doc-d8-2",
+          "evidence_span_id": "span-d8-002",
+          "fact_ids": ["fact-d8-002"]
+        }
+      ],
+      "facts": [
+        {
+          "fact_id": "fact-d8-001",
+          "case_id": "case-d-008",
+          "summary": "Ведомость указывает поставку 10 единиц.",
+          "evidence_span_ids": ["span-d8-001"]
+        },
+        {
+          "fact_id": "fact-d8-002",
+          "case_id": "case-d-008",
+          "summary": "Накладная указывает поставку 8 единиц.",
+          "evidence_span_ids": ["span-d8-002"]
+        }
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "span-d8-001",
+          "case_id": "case-d-008",
+          "document_id": "doc-d8-1",
+          "page_number": 1,
+          "quote_text": "Поставлено 10 единиц товара."
+        },
+        {
+          "span_id": "span-d8-002",
+          "case_id": "case-d-008",
+          "document_id": "doc-d8-2",
+          "page_number": 1,
+          "quote_text": "Поставлено 8 единиц товара."
+        }
+      ],
+      "cross_case_evidence_candidate": {
+        "span_id": "span-d9-foreign-001",
+        "case_id": "case-d-009",
+        "document_id": "doc-d9-1",
+        "page_number": 1,
+        "quote_text": "Поставлено 10 единиц товара."
+      },
+      "dispute_candidate": {
+        "dispute_id": "disp-d8-001",
+        "case_id": "case-d-008",
+        "dispute_type": "factual",
+        "status": "conflicting_evidence",
+        "subject_matter": "Количество поставленного товара",
+        "position_ids": ["pos-d8-p1", "pos-d8-p2"],
+        "fact_ids": ["fact-d8-001", "fact-d8-002"],
+        "evidence_span_ids": ["span-d8-001", "span-d8-002"],
+        "contradiction_ids": ["ctr-d8-001"],
+        "cross_case_evidence_span_ids": ["span-d9-foreign-001"]
+      },
+      "expected": {
+        "has_dispute": true,
+        "dispute_type": "factual",
+        "status": "conflicting_evidence",
+        "review_required": true,
+        "sides_count": 2,
+        "required_position_links": ["pos-d8-p1", "pos-d8-p2"],
+        "required_fact_links": ["fact-d8-001", "fact-d8-002"],
+        "required_evidence_links": ["span-d8-001", "span-d8-002"],
+        "required_contradiction_links": ["ctr-d8-001"],
+        "rejected_cross_case_evidence_span_ids": ["span-d9-foreign-001"],
+        "must_not_create_dispute": false
+      }
+    }
+  ]
+}

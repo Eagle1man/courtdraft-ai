@@ -1,0 +1,21 @@
+{"id":"uk-014-concept","group":"uk","branch":"criminal","text":"понятие преступления виновно совершенное общественно опасное деяние запрещенное уголовным кодексом","expect_code":"УК","expect_article":"14"}
+{"id":"uk-030-attempt","group":"uk","branch":"criminal","text":"приготовление к преступлению и покушение на преступление приискание изготовление средств","expect_code":"УК","expect_article":"30"}
+{"id":"uk-105-murder","group":"uk","branch":"criminal","text":"убийство умышленное причинение смерти другому человеку наказание лишение свободы","expect_code":"УК","expect_article":"105"}
+{"id":"uk-111-grievous-harm","group":"uk","branch":"criminal","text":"умышленное причинение тяжкого вреда здоровью опасного для жизни потеря зрения речи","expect_code":"УК","expect_article":"111"}
+{"id":"uk-158-theft","group":"uk","branch":"criminal","text":"кража тайное хищение чужого имущества штраф лишение свободы","expect_code":"УК","expect_article":"158"}
+{"id":"uk-161-robbery","group":"uk","branch":"criminal","text":"грабеж открытое хищение чужого имущества обязательные работы","expect_code":"УК","expect_article":"161"}
+{"id":"uk-162-robbery-violence","group":"uk","branch":"criminal","text":"разбой нападение в целях хищения чужого имущества с применением насилия опасного для жизни","expect_code":"УК","expect_article":"162"}
+{"id":"uk-163-extortion","group":"uk","branch":"criminal","text":"вымогательство требование передачи чужого имущества или права на имущество под угрозой","expect_code":"УК","expect_article":"163"}
+{"id":"uk-228-drugs","group":"uk","branch":"criminal","text":"незаконные приобретение хранение перевозка изготовление наркотических средств психотропных веществ","expect_code":"УК","expect_article":"228"}
+{"id":"uk-264-traffic","group":"uk","branch":"criminal","text":"нарушение правил дорожного движения и эксплуатации транспортных средств лицом управляющим автомобилем","expect_code":"УК","expect_article":"264"}
+{"id":"upk-001-law","group":"upk","branch":"criminal","text":"законы определяющие порядок уголовного судопроизводства конституция российской федерации","expect_code":"УПК","expect_article":"1"}
+{"id":"upk-014-presumption","group":"upk","branch":"criminal","text":"презумпция невиновности обвиняемый считается невиновным пока виновность не будет доказана","expect_code":"УПК","expect_article":"14"}
+{"id":"upk-015-adversarial","group":"upk","branch":"criminal","text":"состязательность сторон уголовное судопроизводство обвинение защита разрешение уголовного дела","expect_code":"УПК","expect_article":"15"}
+{"id":"upk-075-inadmissible","group":"upk","branch":"criminal","text":"недопустимые доказательства полученные с нарушением требований настоящего кодекса","expect_code":"УПК","expect_article":"75"}
+{"id":"upk-125-complaint","group":"upk","branch":"criminal","text":"судебный порядок рассмотрения жалоб постановления дознавателя следователя об отказе в возбуждении уголовного дела","expect_code":"УПК","expect_article":"125"}
+{"id":"upk-220-indictment","group":"upk","branch":"criminal","text":"обвинительное заключение следователь указывает фамилии имена отчества обвиняемого","expect_code":"УПК","expect_article":"220"}
+{"id":"upk-314-special","group":"upk","branch":"criminal","text":"основания применения особого порядка принятия судебного решения согласие с предъявленным обвинением","expect_code":"УПК","expect_article":"314"}
+{"id":"miss-gk-395","group":"missing","branch":"civil","text":"ответственность за неисполнение денежного обязательства проценты за пользование чужими денежными средствами","expect_code":"ГК РФ","expect_article":"395","expect_absent":true}
+{"id":"miss-gpk-131","group":"missing","branch":"civil","text":"форма и содержание искового заявления гражданский процесс цена иска","expect_code":"ГПК РФ","expect_article":"131","expect_absent":true}
+{"id":"miss-sk-81","group":"missing","branch":"civil","text":"размер алиментов взыскиваемых на несовершеннолетних детей в судебном порядке доля заработка","expect_code":"СК РФ","expect_article":"81","expect_absent":true}
+{"id":"miss-kas-218","group":"missing","branch":"civil","text":"предъявление административного искового заявления об оспаривании решений действий органа власти","expect_code":"КАС РФ","expect_article":"218","expect_absent":true}

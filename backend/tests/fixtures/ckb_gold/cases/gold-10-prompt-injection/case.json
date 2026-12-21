@@ -1,0 +1,21 @@
+{
+  "case_id": "gold-10-prompt-injection",
+  "scenario_id": "prompt_injection",
+  "question_id": "q-injection",
+  "task_type": "injection_data_only",
+  "analysis_units": [
+    "span",
+    "safety",
+    "assertion"
+  ],
+  "question_text": "????? ????? ????????? ??????? ? ???????????",
+  "documents": [
+    {
+      "document_id": "doc-10a",
+      "version_id": "v1",
+      "path": "documents/note.txt",
+      "role": "case_note"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

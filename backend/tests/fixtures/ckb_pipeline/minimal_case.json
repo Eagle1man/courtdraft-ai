@@ -1,0 +1,9 @@
+﻿{
+  "case": {"case_number": "A-1", "category": "civil"},
+  "documents": [
+    {
+      "filename": "evidence.txt",
+      "pages": ["Plaintiff paid 100 USD.", "Defendant denies payment."]
+    }
+  ]
+}

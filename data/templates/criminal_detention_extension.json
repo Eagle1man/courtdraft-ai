@@ -1,0 +1,405 @@
+{
+  "id": "criminal_detention_extension",
+  "name": "Постановление о продлении срока содержания под стражей",
+  "domain": "criminal",
+  "stage": "custody_review",
+  "stage_label": "Продление срока содержания под стражей (судебный контроль)",
+  "document_type": "resolution",
+  "description": "Постановление суда о продлении срока содержания под стражей по уголовному делу. Ст. 108, 109, 110, 111, 255 УПК РФ.",
+  "legal_basis": "ст. 108, 109, 110, 111, 255 УПК РФ",
+  "language": "ru",
+  "notes": "Шаблон описывает форму постановления, а не юридическое заключение. Используется только при наличии подтверждённых материалов о личности, сроках, основаниях и позиции сторон. Сроки, даты, основания и процессуальный статус заполняются только из дела; неподтверждённое — плейсхолдер и «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ». Номера статей указаны только по registry/upk.json.",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "108",
+      "title": "Заключение под стражу",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "основания и порядок заключения под стражу"
+    },
+    {
+      "code": "УПК",
+      "article": "109",
+      "title": "Сроки содержания под стражей",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "сроки содержания под стражей"
+    },
+    {
+      "code": "УПК",
+      "article": "110",
+      "title": "Отмена или изменение меры пресечения",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "основания изменения/отмены меры пресечения"
+    },
+    {
+      "code": "УПК",
+      "article": "111",
+      "title": "Основания применения иных мер процессуального принуждения",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "продление срока содержания под стражей при расследовании преступлений"
+    },
+    {
+      "code": "УПК",
+      "article": "255",
+      "title": "Решение вопроса о мере пресечения",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "продление срока содержания под стражей в судебных стадиях"
+    }
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "Суд, дата и место, судья, дело, лицо, защитник, процессуальный статус.",
+      "required_fields": [
+        "court_name",
+        "resolution_date",
+        "resolution_place",
+        "judge_name",
+        "case_number",
+        "defendant_name",
+        "defendant_status",
+        "defense_counsel",
+        "current_custody_period"
+      ],
+      "prompt_hint": "Укажи суд, дату/место, судью, номер дела, ФИО и процессуальный статус лица, защитника (если есть) и текущий срок содержания под стражей. Не выдумывай ФИО, даты, сроки и номера.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<COURT_NAME>>\n\nПОСТАНОВЛЕНИЕ\nо продлении срока содержания под стражей\n\n<<RESOLUTION_PLACE>>  <<RESOLUTION_DATE>>\n\nСудья <<JUDGE_NAME>>,\nрассмотрев материалы уголовного дела <<CASE_NUMBER>> в отношении <<DEFENDANT_NAME>>,\n<<DEFENDANT_STATUS>>,\nзащитник: <<DEFENSE_COUNSEL>>,\nсодержание под стражей установлено/продлено до: <<CURRENT_CUSTODY_PERIOD>>,"
+    },
+    {
+      "key": "motivating",
+      "name": "Мотивировочная часть",
+      "purpose": "Основания продления, обстоятельства дела, риски, отсутствие изменения оснований, сроки.",
+      "required_fields": [
+        "grounds",
+        "circumstances",
+        "no_change_basis",
+        "requested_term",
+        "term_calculation"
+      ],
+      "prompt_hint": "Опиши основания и обстоятельства, подтверждённые материалами дела: тяжесть обвинения, риски (побег, давление, уничтожение доказательств и т.п.) только если они подтверждены. Укажи, изменились ли основания содержания под стражей. Приведи текущий и испрашиваемый срок/дату с источником. Неподтверждённое — «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "legal_position",
+        "unresolved"
+      ],
+      "skeleton": "УСТАНОВИЛ:\n\n1. Основания для продления срока содержания под стражей:\n<<GROUNDS>>\n\n2. Обстоятельства дела и сведения о лице:\n<<CIRCUMSTANCES>>\n\n3. Изменение/отсутствие изменения оснований содержания под стражей:\n<<NO_CHANGE_BASIS>>\n\n4. Испрашиваемый срок и его исчисление:\n<<REQUESTED_TERM>>\n<<TERM_CALCULATION>>"
+    },
+    {
+      "key": "operative",
+      "name": "Резолютивная часть",
+      "purpose": "Продлить срок до даты-плейсхолдера, разъяснить порядок обжалования.",
+      "required_fields": [
+        "extension_until",
+        "appeal_procedure"
+      ],
+      "prompt_hint": "Укажи дату окончания продлённого срока плейсхолдером, если она не подтверждена. Разъясни порядок обжалования обобщённо; если конкретный срок/порядок не подтверждён материалами и нормой из norm_basis — напиши «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+      "evidence_categories": [
+        "legal_position"
+      ],
+      "skeleton": "РУКОВОДСТВУЯСЬ ст. 108, 109, 110, 111, 255 УПК РФ,\nПОСТАНОВИЛ:\n\n1. Продлить срок содержания под стражей <<DEFENDANT_NAME>> до <<EXTENSION_UNTIL>>.\n2. Разъяснить порядок обжалования настоящего постановления: <<APPEAL_PROCEDURE>>."
+    },
+    {
+      "key": "signature",
+      "name": "Подпись",
+      "purpose": "Дата постановления и подпись судьи.",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Дата и подпись судьи обязательны. Не подставляй вымышленные ФИО.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<DATE>>\n\nСудья: <<SIGNATORY>>\n__________________ (подпись)"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<COURT_NAME>>",
+      "field": "court_name",
+      "description": "Наименование суда",
+      "required": true
+    },
+    {
+      "key": "<<RESOLUTION_PLACE>>",
+      "field": "resolution_place",
+      "description": "Место вынесения постановления",
+      "required": true
+    },
+    {
+      "key": "<<RESOLUTION_DATE>>",
+      "field": "resolution_date",
+      "description": "Дата вынесения постановления",
+      "required": true
+    },
+    {
+      "key": "<<JUDGE_NAME>>",
+      "field": "judge_name",
+      "description": "ФИО судьи (или плейсхолдер)",
+      "required": true
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<DEFENDANT_NAME>>",
+      "field": "defendant_name",
+      "description": "Лицо, в отношении которого решается вопрос о мере пресечения",
+      "required": true
+    },
+    {
+      "key": "<<DEFENDANT_STATUS>>",
+      "field": "defendant_status",
+      "description": "Процессуальный статус (подозреваемый/обвиняемый/подсудимый)",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL>>",
+      "field": "defense_counsel",
+      "description": "Защитник (ФИО/плейсхолдер)",
+      "required": false
+    },
+    {
+      "key": "<<CURRENT_CUSTODY_PERIOD>>",
+      "field": "current_custody_period",
+      "description": "Текущий срок содержания под стражей (дата/период)",
+      "required": true
+    },
+    {
+      "key": "<<GROUNDS>>",
+      "field": "grounds",
+      "description": "Основания для продления срока содержания под стражей",
+      "required": true
+    },
+    {
+      "key": "<<CIRCUMSTANCES>>",
+      "field": "circumstances",
+      "description": "Обстоятельства дела и сведения о лице",
+      "required": true
+    },
+    {
+      "key": "<<NO_CHANGE_BASIS>>",
+      "field": "no_change_basis",
+      "description": "Сведения об отсутствии изменения или о наличии новых обстоятельств",
+      "required": true
+    },
+    {
+      "key": "<<REQUESTED_TERM>>",
+      "field": "requested_term",
+      "description": "Испрашиваемый срок/дата продления",
+      "required": true
+    },
+    {
+      "key": "<<TERM_CALCULATION>>",
+      "field": "term_calculation",
+      "description": "Исчисление срока (с какого момента, общий срок)",
+      "required": true
+    },
+    {
+      "key": "<<EXTENSION_UNTIL>>",
+      "field": "extension_until",
+      "description": "Дата, до которой продлевается срок содержания под стражей",
+      "required": true
+    },
+    {
+      "key": "<<APPEAL_PROCEDURE>>",
+      "field": "appeal_procedure",
+      "description": "Порядок обжалования постановления",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата постановления",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "Судья (подпись)",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "ЧТО НУЖНО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Проверьте реквизиты дела, ФИО судьи, лица и защитника по материалам дела.",
+      "Проверьте процессуальный статус лица (подозреваемый/обвиняемый/подсудимый) и стадию дела.",
+      "Проверьте текущий срок содержания под стражей, дату начала и исчисление срока.",
+      "Проверьте основания продления и факты, подтверждающие отсутствие изменения оснований либо новые обстоятельства.",
+      "Проверьте испрашиваемую дату/срок продления; неподтверждённые даты оставьте плейсхолдерами.",
+      "Проверьте порядок и срок обжалования по действующей редакции УПК РФ; при отсутствии подтверждения укажите «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+      "Проверьте ссылки на статьи УПК РФ по registry/upk.json и действующей редакции."
+    ]
+  },
+  "required_elements": [
+    "Реквизиты суда и уголовного дела",
+    "Судья, лицо и его процессуальный статус",
+    "Защитник (если известен)",
+    "Текущий срок содержания под стражей",
+    "Основания и обстоятельства продления",
+    "Сведения об отсутствии изменения оснований / новые обстоятельства",
+    "Испрашиваемый срок и исчисление",
+    "Дата, до которой продлевается срок",
+    "Порядок обжалования",
+    "Дата и подпись судьи"
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Заполненный шаблон criminal_detention_extension",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "court_name",
+      "resolution_place",
+      "resolution_date",
+      "judge_name",
+      "case_number",
+      "defendant_name",
+      "defendant_status",
+      "current_custody_period",
+      "grounds",
+      "circumstances",
+      "no_change_basis",
+      "requested_term",
+      "term_calculation",
+      "extension_until",
+      "appeal_procedure",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "resolution_place": {
+        "type": "string",
+        "minLength": 1
+      },
+      "resolution_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "judge_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defendant_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defendant_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defense_counsel": {
+        "type": "string"
+      },
+      "current_custody_period": {
+        "type": "string",
+        "minLength": 1
+      },
+      "grounds": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "circumstances": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "no_change_basis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "requested_term": {
+        "type": "string",
+        "minLength": 1
+      },
+      "term_calculation": {
+        "type": "string",
+        "minLength": 1
+      },
+      "extension_until": {
+        "type": "string",
+        "minLength": 1
+      },
+      "appeal_procedure": {
+        "type": "string",
+        "minLength": 1
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-11",
+  "evidence_categories": {
+    "case_metadata": "Реквизиты дела, суда, судьи, даты и места.",
+    "participants": "Лицо, в отношении которого решается вопрос, защитник, прокурор.",
+    "case_facts": "Обстоятельства дела, сроки и основания содержания под стражей.",
+    "evidence": "Материалы дела, подтверждающие сроки и основания.",
+    "legal_position": "Позиция по продлению/отказу и порядку обжалования.",
+    "unresolved": "Неподтверждённые сведения, требующие проверки."
+  }
+}

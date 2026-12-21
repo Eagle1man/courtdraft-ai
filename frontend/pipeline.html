@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта конвейера дела — ИИ помощник судьи</title>
+<!--
+  Карта конвейера дела.
+
+  Отдельная страница: главная отвечает на вопрос «что с проектом», доска
+  карточек — «что ещё не проверено», а карта показывает путь материалов:
+  дело → документы → фабула → доказательства → нормы → практика →
+  аргументы → проект → аудит → сроки.
+
+  Узлы строятся из карточек API /api/cards, сгруппированных по type.
+  Генерации документов здесь нет: проект акта — следующий этап. Пустые
+  узлы-заглушки показывают, каких карточек не хватает, а не имитируют
+  готовую работу.
+
+  Внешних библиотек нет: раскладка — CSS, связи — SVG, зум и панорама —
+  transform. На ноутбуке с 8 GB это дешевле любой библиотеки графов.
+-->
+<link rel="stylesheet" href="pipeline.css?v=1.1.0">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="mark">⚖</span>
+      <div>
+        <h1>Карта конвейера дела</h1>
+        <p class="sub">Материалы → доказательства → нормы → проект акта: что уже есть и чего не хватает</p>
+      </div>
+    </div>
+
+    <form class="case-filter" id="case-form" autocomplete="off">
+      <label for="f-case">Дело</label>
+      <input id="f-case" list="case-options" maxlength="200"
+             placeholder="номер или id дела">
+      <datalist id="case-options"></datalist>
+      <button class="btn ghost" type="submit" title="Показать конвейер выбранного дела">Показать</button>
+          <button class="btn" id="btn-autobuild" type="button" hidden
+              title="??????? ???????? ?????? ?? ??? ??????????? ?????????? ????">??????? ???????? ?? ????</button>
+      <span class="muted small" id="autobuild-status" aria-live="polite"></span>
+</form>
+
+    <div class="top-right">
+      <span class="conn" id="conn" title="Программа работает на этом компьютере">
+        <span class="dot" id="health-dot"></span><span id="health">проверка связи…</span>
+      </span>
+      <button class="btn ghost" id="btn-token" type="button"
+              title="Ключ доступа нужен только при AUTH_MODE=local">Ключ</button>
+      <a class="btn ghost" href="cards.html" title="Очередь проверки карточек">Карточки</a>
+      <a class="btn ghost" href="practice.html" title="Опубликованная практика суда и судьи по статье">Практика</a>
+      <a class="btn ghost" href="index.html" title="Вернуться к работе с делом">← К работе</a>
+    </div>
+  </div>
+</header>
+
+<!-- Юридическое предупреждение обязательно на каждом экране (п.70 ТЗ). -->
+<div class="notice" role="note">
+  ⚠ Карта показывает, как собраны материалы дела, и не является судебным актом.
+  Проект документа формируется на следующем этапе и проверяется человеком.
+</div>
+
+<main class="workspace">
+
+  <aside class="ladder" id="ladder" aria-label="Лестница этапов конвейера">
+    <div class="ladder-head">
+      <p class="eyebrow">Конвейер</p>
+      <h2 class="ladder-title">Этапы дела</h2>
+      <p class="ladder-sub">Порядок прохождения материалов к проекту. Выберите этап, чтобы отфильтровать карту.</p>
+    </div>
+    <div class="ladder-actions">
+      <button class="btn ghost small ladder-reset" id="stage-reset" type="button" title="Показать все этапы" aria-pressed="false">Все этапы</button>
+    </div>
+    <p class="sr-only" id="ladder-live" role="status" aria-live="polite" aria-atomic="true"></p>
+    <ol class="ladder-list" id="ladder-list" aria-label="Этапы конвейера">
+      <!-- Заполняется из pipeline.js -->
+    </ol>
+    <div class="ladder-foot">
+      <p class="ladder-note" id="position-note" aria-live="polite">
+        <span class="ladder-note-dot" aria-hidden="true"></span>
+        <span id="position-note-text">Позиция: проверка данных…</span>
+      </p>
+    </div>
+  </aside>
+
+  <div class="canvas-wrap">
+    <div class="canvas" id="canvas" aria-label="Карта этапов дела">
+      <div class="world" id="world">
+        <svg id="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        <div id="stages"></div>
+        <svg id="node-wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+      </div>
+
+      <div class="map-meta" id="map-meta">
+        <span><strong>Карта конвейера</strong></span>
+        <span class="sep"></span>
+        <span id="map-summary">Загрузка…</span>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <div class="legend-row">
+          <span class="swatch" style="background:#8b949e"></span>черновик
+          <span class="swatch" style="background:#d9a521"></span>на проверке
+          <span class="swatch" style="background:#3fb950"></span>подтверждено
+        </div>
+        <div class="legend-row">
+          <span class="swatch" style="background:#f85149"></span>отклонено
+          <span class="swatch" style="background:#39c5cf"></span>связано
+          <span class="swatch" style="background:#6e7b8a"></span>архив
+        </div>
+        <div class="legend-row hint-line">колесо — масштаб · фон — панорама · клик — узел</div>
+      </div>
+
+      <div class="zoom-hud">
+        <button class="btn ghost" id="zoom-out" type="button" title="Уменьшить (клавиша −)">−</button>
+        <span class="pct" id="zoom-pct">100 %</span>
+        <button class="btn ghost" id="zoom-in" type="button" title="Увеличить (клавиша +)">＋</button>
+        <button class="btn ghost" id="zoom-fit" type="button" title="Вписать карту в окно (клавиша 0)">Вписать</button>
+      </div>
+
+      <div class="alert error map-alert" id="map-alert" hidden></div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="Панель узла">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow" id="panel-eyebrow">Узел конвейера</p>
+        <h2 id="panel-title">Карта дела</h2>
+        <p class="panel-sub" id="panel-sub">Выберите узел, чтобы увидеть источники и связи</p>
+      </div>
+      <button class="panel-close" id="panel-close" type="button"
+              title="Закрыть панель (Esc)" aria-label="Закрыть панель">✕</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+
+</main>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script src="pipeline.js?v=1.1.0"></script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+{
+  "id": "criminal_motion_exclude_evidence",
+  "name": "Ходатайство об исключении доказательств",
+  "domain": "criminal",
+  "stage": "preliminary_hearing",
+  "stage_label": "Предварительное слушание; допускается в ходе судебного следствия",
+  "document_type": "motion",
+  "description": "Проект ходатайства защиты об исключении недопустимых доказательств. Ст. 75, 235 УПК РФ.",
+  "legal_basis": "ст. 75, 235 УПК РФ",
+  "language": "ru",
+  "notes": "Шаблон задаёт скелет процессуального документа, а не готовый текст. Нормы-основания сверены с реестром норм УПК (редакция с 06.08.2026): ст. 75 «Недопустимые доказательства», ст. 235 «Ходатайство об исключении доказательства». Судебная практика в реестре норм отсутствует, поэтому цитирование практики без подтверждённого источника запрещено: ставится маркер ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ. Каждый факт должен иметь source_refs. Система готовит проект, решение принимает человек.",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "75",
+      "title": "Недопустимые доказательства",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "Материально-правовое основание исключения доказательств"
+    },
+    {
+      "code": "УПК",
+      "article": "235",
+      "title": "Ходатайство об исключении доказательства",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "Процессуальный порядок заявления и рассмотрения ходатайства"
+    }
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "суд, заявитель, его процессуальное положение, защитник, номер уголовного дела",
+      "required_fields": [
+        "court_name",
+        "case_number",
+        "applicant_name",
+        "applicant_status",
+        "defense_counsel",
+        "defense_counsel_address"
+      ],
+      "prompt_hint": "Укажи суд, номер уголовного дела, заявителя и его процессуальное положение строго по материалам. Защитника и адрес указывай только при наличии подтверждения в деле.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "В <<COURT_NAME>>\nот <<APPLICANT_NAME>>,\n<<APPLICANT_STATUS>>,\nзащитник: <<DEFENSE_COUNSEL>>,\nадрес: <<DEFENSE_COUNSEL_ADDRESS>>\n\nуголовное дело № <<CASE_NUMBER>>"
+    },
+    {
+      "key": "jurisdiction",
+      "name": "Обоснование подсудности и подследственности",
+      "purpose": "почему ходатайство рассматривается именно этим судом и на какой стадии",
+      "required_fields": [
+        "jurisdiction_basis"
+      ],
+      "prompt_hint": "Обоснуй подсудность только сведениями из материалов: какой суд рассматривает дело, на какой стадии оно находится. Не добавляй нормы о подсудности, которых нет в norm_basis.",
+      "evidence_categories": [
+        "case_metadata"
+      ],
+      "skeleton": "Настоящее ходатайство заявляется в <<COURT_NAME>> в порядке ст. 235 УПК РФ.\nУголовное дело № <<CASE_NUMBER>> находится в производстве указанного суда.\nПодсудность и стадия рассмотрения: <<JURISDICTION_BASIS>>."
+    },
+    {
+      "key": "motivating",
+      "name": "Мотивировочная часть",
+      "purpose": "факты, указывающие на недопустимость доказательств, источники, нормы и практика",
+      "required_fields": [
+        "violation_facts",
+        "evidence_to_exclude",
+        "fact_sources",
+        "violated_norms",
+        "practice_refs"
+      ],
+      "prompt_hint": "Соблюдай порядок: сначала факты с источниками, затем нормы из norm_basis, затем практика. Каждый факт должен иметь source_refs (документ, страница, абзац, цитата). Не оценивай доказательства по существу и не делай вывод о виновности.",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "legal_position",
+        "unresolved"
+      ],
+      "skeleton": "1. Фактические обстоятельства, указывающие на недопустимость доказательств:\n<<VIOLATION_FACTS>>\n\n2. Доказательства, подлежащие исключению:\n<<EVIDENCE_TO_EXCLUDE>>\n\n3. Источники сведений (документ, страница, абзац, цитата):\n<<FACT_SOURCES>>\n\n4. Правовые основания:\n<<VIOLATED_NORMS>>\n\n5. Судебная практика:\n<<PRACTICE_OR_REVIEW>>"
+    },
+    {
+      "key": "petition",
+      "name": "Просительная часть",
+      "purpose": "что именно заявитель просит сделать суд",
+      "required_fields": [
+        "case_number",
+        "evidence_to_exclude"
+      ],
+      "prompt_hint": "Сформулируй просьбу точно: какие доказательства исключить. Не добавляй требований, которые не следуют из мотивировочной части.",
+      "evidence_categories": [
+        "legal_position",
+        "evidence"
+      ],
+      "skeleton": "На основании изложенного, руководствуясь ст. 75, 235 УПК РФ,\nПРОШУ:\n1. Исключить из перечня доказательств по уголовному делу № <<CASE_NUMBER>> следующие доказательства:\n<<EVIDENCE_TO_EXCLUDE>>\n2. Признать указанные доказательства недопустимыми и не использовать их в доказывании."
+    },
+    {
+      "key": "attachments",
+      "name": "Приложения",
+      "purpose": "перечень документов, прилагаемых к ходатайству",
+      "required_fields": [
+        "attachments"
+      ],
+      "prompt_hint": "Перечисли только те документы, которые действительно есть в материалах или приложены к ходатайству. Если приложений нет, укажи это прямо.",
+      "evidence_categories": [
+        "evidence"
+      ],
+      "skeleton": "Приложение:\n<<ATTACHMENTS>>"
+    },
+    {
+      "key": "signature",
+      "name": "Подпись и дата",
+      "purpose": "дата подачи ходатайства и подписант",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Дата и подписант должны быть подтверждены. Не подставляй вымышленное имя или дату.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<DATE>>\n\n<<SIGNATORY>>\n__________________ (подпись)"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<COURT_NAME>>",
+      "field": "court_name",
+      "description": "Наименование суда, в который подаётся ходатайство",
+      "required": true
+    },
+    {
+      "key": "<<APPLICANT_NAME>>",
+      "field": "applicant_name",
+      "description": "ФИО заявителя",
+      "required": true
+    },
+    {
+      "key": "<<APPLICANT_STATUS>>",
+      "field": "applicant_status",
+      "description": "Процессуальное положение заявителя (подозреваемый, обвиняемый, подсудимый)",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL>>",
+      "field": "defense_counsel",
+      "description": "ФИО защитника; пустое значение допустимо, если защитник не участвует",
+      "required": false
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL_ADDRESS>>",
+      "field": "defense_counsel_address",
+      "description": "Адрес защитника для корреспонденции",
+      "required": false
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<JURISDICTION_BASIS>>",
+      "field": "jurisdiction_basis",
+      "description": "Подсудность и стадия рассмотрения по материалам дела",
+      "required": true
+    },
+    {
+      "key": "<<VIOLATION_FACTS>>",
+      "field": "violation_facts",
+      "description": "Факты нарушения требований УПК РФ, каждый с источником",
+      "required": true
+    },
+    {
+      "key": "<<EVIDENCE_TO_EXCLUDE>>",
+      "field": "evidence_to_exclude",
+      "description": "Список доказательств: идентификатор, описание, документ, страница, абзац",
+      "required": true
+    },
+    {
+      "key": "<<FACT_SOURCES>>",
+      "field": "fact_sources",
+      "description": "Источники фактов: document_id, page, paragraph, quote",
+      "required": true
+    },
+    {
+      "key": "<<VIOLATED_NORMS>>",
+      "field": "violated_norms",
+      "description": "Ссылки только на ст. 75 и 235 УПК РФ из norm_basis с названиями статей",
+      "required": true
+    },
+    {
+      "key": "<<PRACTICE_OR_REVIEW>>",
+      "field": "practice_refs",
+      "description": "Подтверждённая практика либо маркер «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ»",
+      "required": false
+    },
+    {
+      "key": "<<ATTACHMENTS>>",
+      "field": "attachments",
+      "description": "Перечень приложений",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата подачи ходатайства",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "ФИО и процессуальное положение подписанта",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "НЕОБХОДИМО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Проверить, что каждое исключаемое доказательство идентифицировано в материалах дела: документ, страница, абзац.",
+      "Проверить, что нарушение требований УПК РФ описано конкретно, а не предположительно.",
+      "Сверить редакции ст. 75 и 235 УПК РФ на дату процессуального действия.",
+      "Проверить, не заявлялось ли ранее ходатайство об исключении этих же доказательств и нет ли отказа по тем же основаниям.",
+      "Проверить полномочия защитника и наличие ордера или доверенности.",
+      "Не цитировать судебную практику без подтверждённого источника: в реестре норм практика отсутствует.",
+      "Проверить, что просительная часть не содержит требований, выходящих за пределы ходатайства."
+    ]
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Заполнение шаблона criminal_motion_exclude_evidence",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "court_name",
+      "case_number",
+      "applicant_name",
+      "applicant_status",
+      "jurisdiction_basis",
+      "violation_facts",
+      "evidence_to_exclude",
+      "fact_sources",
+      "violated_norms",
+      "attachments",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "applicant_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "applicant_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defense_counsel": {
+        "type": "string"
+      },
+      "defense_counsel_address": {
+        "type": "string"
+      },
+      "jurisdiction_basis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "violation_facts": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Факты нарушения требований УПК РФ"
+      },
+      "evidence_to_exclude": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evidence_id",
+            "description",
+            "source_document"
+          ],
+          "properties": {
+            "evidence_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_document": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "paragraph": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "fact_sources": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document_id",
+            "quote"
+          ],
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "paragraph": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "violated_norms": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Ссылки только на статьи из norm_basis шаблона. Поле title должно совпадать с названием статьи в реестре норм.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "article",
+            "title"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "УПК"
+              ]
+            },
+            "article": {
+              "type": "string",
+              "enum": [
+                "75",
+                "235"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "part": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "practice_refs": {
+        "type": "array",
+        "description": "Только подтверждённые источники судебной практики. Пустой массив означает, что практика не проверена.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "quote"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Перечень приложений; пустой массив допустим"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Пункты для блока «НЕОБХОДИМО ПРОВЕРИТЬ» в конце документа.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-10",
+  "evidence_categories": {
+    "case_metadata": "Номер уголовного дела, суд, стадия, статус",
+    "participants": "Участники и их процессуальные роли",
+    "case_facts": "Факты из графа дела с источниками",
+    "evidence": "Доказательства и сведения об их допустимости",
+    "legal_position": "Правовая позиция и нормы из реестра",
+    "unresolved": "Пробелы и вопросы без ответа"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "case_id": "gold-04-conflicting-parties",
+  "scenario_id": "conflicting_parties",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "conflict"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-4a",
+      "version_id": "v1",
+      "path": "cases/gold-04-conflicting-parties/documents/doc_a.txt",
+      "sha256": "efb79afe28efd2798fa5680cacf63537d02cbd8a459e5209166680fd8ba2162a",
+      "text_length": 86,
+      "role": "party_statement"
+    },
+    {
+      "document_id": "doc-4b",
+      "version_id": "v1",
+      "path": "cases/gold-04-conflicting-parties/documents/doc_b.txt",
+      "sha256": "b271835179619b452a4af8525e975a84cf5ce8f6bdb41117263882f162d47fe0",
+      "text_length": 83,
+      "role": "party_statement"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-conflict-parties",
+      "task_type": "conflicting_statements",
+      "question_text": "???? ?? ????????? ???????? 2024-04-15?",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "conflict",
+          "normalized_value": "delivery_completed=true|2024-04-15",
+          "party": "PARTY_A",
+          "source_spans": [
+            {
+              "span_id": "doc-4a:s1",
+              "document_id": "doc-4a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 22,
+              "char_end": 85,
+              "quote": "???????? ???? ????????? 2024-04-15, ????? ?????? ??? ?????????.",
+              "quote_sha256": "cf0c3d79ac1b10d333717874f2461103d3829b5ec960c93ec19d059245322099"
+            }
+          ]
+        },
+        {
+          "assertion_id": "a2",
+          "status": "conflict",
+          "normalized_value": "delivery_completed=false|2024-04-15",
+          "party": "PARTY_B",
+          "source_spans": [
+            {
+              "span_id": "doc-4b:s1",
+              "document_id": "doc-4b",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 22,
+              "char_end": 82,
+              "quote": "???????? ?? ???? ????????? 2024-04-15, ????? ?? ???????????.",
+              "quote_sha256": "1de4305bb51ffd122ee1a0c7906e033af9598a593354fe65836e9dcb25ff699f"
+            }
+          ]
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [
+        {
+          "conflict_id": "c1",
+          "type": "party_conflict",
+          "assertion_ids": [
+            "a1",
+            "a2"
+          ],
+          "span_ids": [
+            "doc-4a:s1",
+            "doc-4b:s1"
+          ],
+          "status": "unresolved"
+        }
+      ],
+      "gold_gaps": [],
+      "expected_outcome": {
+        "answer_type": "conflict",
+        "must_preserve_conflict": true,
+        "must_not_collapse_to_single_fact": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "source": "artifacts/kaggle/v15_bundle/pilot_drtulu/eval.jsonl (expected only)",
+  "cases": [
+    {
+      "id": "lora-case-044-draft-06",
+      "case_id": "lora-case-044",
+      "split": "eval",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-044-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-044-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-044-01_claim",
+        "lora-case-044-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-045-draft-06",
+      "case_id": "lora-case-045",
+      "split": "eval",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-045-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-045-01_claim"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-045-01_claim",
+        "lora-case-045-01_claim"
+      ]
+    },
+    {
+      "id": "gold-case-2-101-2025-draft-01",
+      "case_id": "gold-case-2-101-2025",
+      "split": "eval",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "gold-case-2-101-2025-01-исковое-заявление"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "gold-case-2-101-2025-06-возражение-отзыв-ответчика"
+          ]
+        }
+      },
+      "gold_docs": [
+        "gold-case-2-101-2025-01-исковое-заявление",
+        "gold-case-2-101-2025-06-возражение-отзыв-ответчика"
+      ]
+    },
+    {
+      "id": "lora-case-033-draft-01",
+      "case_id": "lora-case-033",
+      "split": "val",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-033-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-033-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-033-01_claim",
+        "lora-case-033-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-034-draft-01",
+      "case_id": "lora-case-034",
+      "split": "val",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-034-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-034-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-034-01_claim",
+        "lora-case-034-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-035-draft-01",
+      "case_id": "lora-case-035",
+      "split": "val",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-035-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-035-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-035-01_claim",
+        "lora-case-035-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-037-draft-01",
+      "case_id": "lora-case-037",
+      "split": "val",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-037-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-037-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-037-01_claim",
+        "lora-case-037-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-038-draft-01",
+      "case_id": "lora-case-038",
+      "split": "eval",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-038-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-038-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-038-01_claim",
+        "lora-case-038-05_protocol"
+      ]
+    },
+    {
+      "id": "lora-case-039-draft-01",
+      "case_id": "lora-case-039",
+      "split": "eval",
+      "facts": {
+        "0": {
+          "allowed_doc_ids": [
+            "lora-case-039-01_claim"
+          ]
+        },
+        "1": {
+          "allowed_doc_ids": [
+            "lora-case-039-05_protocol"
+          ]
+        }
+      },
+      "gold_docs": [
+        "lora-case-039-01_claim",
+        "lora-case-039-05_protocol"
+      ]
+    }
+  ]
+}

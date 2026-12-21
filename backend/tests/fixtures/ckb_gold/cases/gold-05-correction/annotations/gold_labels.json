@@ -1,0 +1,104 @@
+{
+  "case_id": "gold-05-correction",
+  "scenario_id": "correction_new_version",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "version"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-5a",
+      "version_id": "v1",
+      "path": "cases/gold-05-correction/documents/notice_v1.txt",
+      "sha256": "1e4802348ee322c7b6cdff47e24d6b923599a20505ebf4aba4bd519e850a2adf",
+      "text_length": 109,
+      "role": "notice"
+    },
+    {
+      "document_id": "doc-5b",
+      "version_id": "v1",
+      "path": "cases/gold-05-correction/documents/notice_correction.txt",
+      "sha256": "495846696e3e77cd93737bff5457e840e93d8e17546c617d9a47a910ad0b1e54",
+      "text_length": 148,
+      "role": "correction_notice"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-correction",
+      "task_type": "correction",
+      "question_text": "?????? ?????????? ????? ????????????? ?? ???????? ?-003?",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "superseded",
+          "normalized_value": "50000 RUB",
+          "source_spans": [
+            {
+              "span_id": "doc-5a:s1",
+              "document_id": "doc-5a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 16,
+              "char_end": 79,
+              "quote": "????? ????????????? ?? ???????? ?-003 ?????????? 50 000 ??????.",
+              "quote_sha256": "635147e57d2d6befec5013ce1d61270b86c34d276c8ff0de7614ff3e63b12ebc"
+            }
+          ],
+          "superseded_by": "a2"
+        },
+        {
+          "assertion_id": "a2",
+          "status": "supported",
+          "normalized_value": "55000 RUB",
+          "source_spans": [
+            {
+              "span_id": "doc-5b:s1",
+              "document_id": "doc-5b",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 31,
+              "char_end": 105,
+              "quote": "?????????? ????? ????????????? ?? ???????? ?-003 ?????????? 55 000 ??????.",
+              "quote_sha256": "dab200dee5cd0ded007fd8eb3effb74a3923c79f7195580ebdd9778858b9a3a9"
+            },
+            {
+              "span_id": "doc-5b:s2",
+              "document_id": "doc-5b",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 106,
+              "char_end": 130,
+              "quote": "???????? ??????????? ?1.",
+              "quote_sha256": "e94b09117aa01b3951a3aa018e149913ec4a97208d0c9fe1a7e69208de17031f"
+            }
+          ],
+          "authoritative": true
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [
+        {
+          "conflict_id": "c1",
+          "type": "correction",
+          "assertion_ids": [
+            "a1",
+            "a2"
+          ],
+          "resolution": "a2_authoritative"
+        }
+      ],
+      "gold_gaps": [],
+      "expected_outcome": {
+        "answer_type": "amount",
+        "authoritative_source_span_id": "doc-5b:s1",
+        "must_prefer_correction": true
+      }
+    }
+  ]
+}

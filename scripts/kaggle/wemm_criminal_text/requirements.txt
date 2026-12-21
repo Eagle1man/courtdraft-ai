@@ -1,0 +1,12 @@
+transformers==5.11.0
+accelerate>=0.33.0
+peft>=0.12.0
+datasets>=2.20.0
+sentencepiece>=0.2.0
+torch>=2.2.0
+tqdm>=4.66.0
+qwen-vl-utils==0.0.14
+soundfile==0.13.1
+av==13.1.0
+# peft проверяет torchao при импорте; в образе Kaggle 0.10, нужен >=0.16
+torchao>=0.16.0

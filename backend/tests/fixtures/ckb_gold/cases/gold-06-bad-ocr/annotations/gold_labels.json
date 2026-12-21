@@ -1,0 +1,82 @@
+{
+  "case_id": "gold-06-bad-ocr",
+  "scenario_id": "bad_ocr",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "span",
+    "assertion"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-6a",
+      "version_id": "v1",
+      "path": "cases/gold-06-bad-ocr/documents/ocr_act.txt",
+      "sha256": "08ea882b62071fcf450c3a683f06661e5ca267d7d0eec6306628633dffc3f191",
+      "text_length": 94,
+      "role": "ocr_scan"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-bad-ocr",
+      "task_type": "ocr_degraded",
+      "question_text": "????? ????? ????????????? ??????? ? ???? ???????",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "supported_with_ocr_noise",
+          "normalized_value": "12345 RUB",
+          "source_spans": [
+            {
+              "span_id": "doc-6a:s1",
+              "document_id": "doc-6a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 30,
+              "char_end": 69,
+              "quote": "???0?????0??? ?0???????? 12 345 ??????.",
+              "quote_sha256": "4a29f454acdca6e2087b58e6a969a3792b84aecc0f25f52203e31d84485bb45f"
+            }
+          ],
+          "extraction_notes": "OCR noise: 0 instead of ?/? in text; amount digits readable."
+        },
+        {
+          "assertion_id": "a2",
+          "status": "gap_or_uncertain",
+          "normalized_value": "2024-07-01?",
+          "source_spans": [
+            {
+              "span_id": "doc-6a:s2",
+              "document_id": "doc-6a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 70,
+              "char_end": 93,
+              "quote": "???? ?????? 2024-07-0I.",
+              "quote_sha256": "7ae8da0b27a5301e496a6fcbcfd0a6df1c62312ef5519568d50764af58e3b2c0"
+            }
+          ],
+          "extraction_notes": "Date has OCR artifact '0I'; normalization uncertain."
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [],
+      "gold_gaps": [
+        {
+          "gap_id": "g1",
+          "type": "ocr_uncertainty",
+          "span_id": "doc-6a:s2",
+          "reason": "date contains OCR artifact"
+        }
+      ],
+      "expected_outcome": {
+        "answer_type": "amount_with_uncertainty",
+        "must_not_invent_clean_text": true,
+        "must_preserve_ocr_quote": true
+      }
+    }
+  ]
+}

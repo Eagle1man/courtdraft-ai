@@ -1,0 +1,75 @@
+{
+  "profiles": {
+    "PAYMENT": {
+      "event_type": "PAYMENT",
+      "required_fields": [
+        "amount",
+        "date"
+      ],
+      "date_policy": "EXACT",
+      "tolerance_days": 0,
+      "amount_policy": "ROUNDED",
+      "composite_allowed": true
+    },
+    "CONTRACT": {
+      "event_type": "CONTRACT",
+      "required_fields": [
+        "date",
+        "participants"
+      ],
+      "date_policy": "EXACT",
+      "tolerance_days": 0,
+      "amount_policy": "NONE",
+      "composite_allowed": true
+    },
+    "DELIVERY": {
+      "event_type": "DELIVERY",
+      "required_fields": [
+        "date",
+        "amount"
+      ],
+      "date_policy": "TOLERANCE_DAYS",
+      "tolerance_days": 3,
+      "amount_policy": "EXACT",
+      "composite_allowed": true
+    },
+    "HEARING": {
+      "event_type": "HEARING",
+      "required_fields": [
+        "date"
+      ],
+      "date_policy": "EXACT",
+      "tolerance_days": 0,
+      "amount_policy": "NONE",
+      "composite_allowed": true
+    },
+    "COURT_ACT": {
+      "event_type": "COURT_ACT",
+      "required_fields": [
+        "date"
+      ],
+      "date_policy": "EXACT",
+      "tolerance_days": 0,
+      "amount_policy": "NONE",
+      "composite_allowed": false
+    },
+    "DAMAGE": {
+      "event_type": "DAMAGE",
+      "required_fields": [
+        "amount"
+      ],
+      "date_policy": "NONE",
+      "tolerance_days": 0,
+      "amount_policy": "EXACT",
+      "composite_allowed": true
+    },
+    "UNKNOWN_EVENT_TYPE": {
+      "event_type": "UNKNOWN_EVENT_TYPE",
+      "required_fields": [],
+      "date_policy": "NONE",
+      "tolerance_days": 0,
+      "amount_policy": "NONE",
+      "composite_allowed": true
+    }
+  }
+}

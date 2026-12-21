@@ -1,0 +1,27 @@
+{
+  "case_id": "gold-09-new-document-version",
+  "scenario_id": "new_document_version",
+  "question_id": "q-new-version",
+  "task_type": "new_document_version",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "version"
+  ],
+  "question_text": "?????? ?????????? ???????? ???? ?? ???????? ?-007?",
+  "documents": [
+    {
+      "document_id": "doc-9",
+      "version_id": "v1",
+      "path": "documents/price_v1.txt",
+      "role": "calculation"
+    },
+    {
+      "document_id": "doc-9",
+      "version_id": "v2",
+      "path": "documents/price_v2.txt",
+      "role": "calculation"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

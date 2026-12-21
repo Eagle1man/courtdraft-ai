@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtDraft AI — что идёт по стрелкам</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#dbe2ea; --green:#16a34a; --red:#dc2626; --amber:#f59e0b; --blue:#2563eb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eef2f7; font-family:Arial, sans-serif; color:var(--ink); }
+  .slide { display:none; width:1600px; max-width:100%; min-height:900px; margin:0 auto; padding:60px 70px 90px; background:#f8fafc; position:relative; }
+  .slide.active { display:block; }
+  .kicker { font-size:14px; letter-spacing:2px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+  h1 { font-size:44px; margin:14px 0 8px; }
+  .route { font-size:22px; color:var(--blue); font-weight:700; margin-bottom:36px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; }
+  .card { background:#fff; border:1px solid var(--line); border-left:8px solid var(--blue); border-radius:16px; padding:26px 30px; min-height:240px; box-shadow:0 4px 14px rgba(15,23,42,.05); }
+  .card h3 { margin:0 0 14px; font-size:20px; }
+  .card p { margin:0; font-size:19px; line-height:1.5; color:#334155; }
+  .card.data { border-left-color:var(--green); }
+  .card.why { border-left-color:var(--amber); }
+  .card.without { border-left-color:var(--red); }
+  .foot { position:absolute; bottom:34px; left:70px; right:70px; border-top:1px solid var(--line); padding-top:18px; font-size:16px; color:var(--muted); display:flex; justify-content:space-between; }
+  nav { position:fixed; bottom:20px; right:24px; display:flex; gap:10px; align-items:center; z-index:10; }
+  nav button { font:600 16px Arial; padding:10px 18px; border:1px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; color:var(--ink); }
+  #counter { font:600 15px Arial; color:var(--muted); min-width:80px; text-align:center; }
+  @media print { nav { display:none; } .slide { display:block !important; page-break-after:always; } }
+</style>
+</head>
+<body>
+<div id="deck"></div>
+<nav>
+  <button id="prev">← Назад</button>
+  <span id="counter">1 / 20</span>
+  <button id="next">Вперёд →</button>
+</nav>
+<script>
+const arrows = [
+  { from:"Старт", to:"Профиль", data:"Номер дела, документы, кто запустил", why:"Выбрать гражданский или уголовный контур.", without:"Профиль не выбран — непонятно, какие нормы и шаблоны применять." },
+  { from:"Профиль", to:"Приём", data:"Выбранный профиль и его настройки", why:"Изолировать данные и модели двух версий продукта.", without:"Гражданские иски и уголовный анализ делят один индекс и БД." },
+  { from:"Приём", to:"Контракт ответа", data:"Факты, суммы, даты и ссылки на документы", why:"Отдать гейту проверяемые факты с источником.", without:"Гейт нечего проверять — остаётся сырой текст файлов." },
+  { from:"Контракт", to:"Поиск RAG", data:"Только факты, прошедшие проверку", why:"Не допустить неподтверждённый факт в поиск и промпт.", without:"Модель видит выдуманные суммы и даты как «данные»." },
+  { from:"Контракт", to:"Abstain", data:"Причина отказа и команда «стоп»", why:"Остановить генерацию до вызова модели.", without:"Прогон продолжился бы с пробелом в фактах." },
+  { from:"Поиск", to:"Qdrant", data:"Условия поиска: суд, категория, дата нормы", why:"Найти норму в нужной редакции и только своего суда.", without:"Можно получить статью из другой редакции или чужого профиля." },
+  { from:"Поиск", to:"Аналитик", data:"Найденные нормы и практика со ссылками", why:"Дать источники и пометки об инъекции.", without:"Анализ строится без доказательной базы." },
+  { from:"Аналитик", to:"Драфтер", data:"Факты и замечания после проверки", why:"Передать узкий контекст и замечания прошлого прохода.", without:"Повторная генерация допустила бы те же ошибки." },
+  { from:"Драфтер", to:"HITL", data:"Текст готового проекта и результат проверки", why:"Показать человеку, что именно создано.", without:"Судья не видит проект до его появления в базе." },
+  { from:"HITL", to:"Ожидание судьи", data:"Номер запуска и пауза перед созданием", why:"Сохранить чекпоинт и дождаться решения.", without:"Пауза теряется, прогон завершается сам." },
+  { from:"HITL", to:"Проверка", data:"Флаг выключен — пауза не нужна", why:"Пропустить паузу в демо и в A25.", without:"Каждый прогон требовал бы подтверждения." },
+  { from:"Ожидание", to:"Проверка", data:"Судья подтвердил", why:"Продолжить после подтверждения судьи.", without:"Прогон висел бы в ожидании бесконечно." },
+  { from:"HITL / Ожидание", to:"Abstain", data:"Судья отказал", why:"Завершить без создания проекта.", without:"Проект появился бы без решения человека." },
+  { from:"Проверка", to:"Драфтер", data:"Замечания на доработку, не более двух раз", why:"Доработать проект по блокирующим замечаниям.", without:"Ошибки верификации попали бы в финал." },
+  { from:"Проверка", to:"Финал", data:"Итог проверки и причина partial", why:"Зафиксировать итог: completed или partial.", without:"Нельзя объяснить, почему прогон завершён именно так." },
+  { from:"Финал", to:"Экспорт", data:"Сохранённый проект и его хеш", why:"Отдать сохранённый проект на выдачу.", without:"Результат остался бы только в базе." },
+  { from:"Экспорт", to:"Решение человека", data:"Файл DOCX и экран проверки", why:"Передать проект на изучение и подпись.", without:"Продукт стал бы автономным «судьёй»." },
+  { from:"Финал", to:"SQLite", data:"Проект, версия и трасса", why:"Сохранить результат и историю прогона.", without:"Всё исчезло бы после перезапуска процесса." },
+  { from:"HITL / API", to:"Аудит", data:"Кто, что и когда — с хешами", why:"Доказать, кто инициировал и подтвердил действие.", without:"Действия системы нельзя восстановить." },
+  { from:"API", to:"Старт", data:"Запрос с номером дела и видом документа", why:"Запустить оркестратор через HTTP.", without:"Работали бы только локальные скрипты." }
+];
+
+const deck = document.getElementById('deck');
+arrows.forEach((a, i) => {
+  const slide = document.createElement('section');
+  slide.className = 'slide' + (i === 0 ? ' active' : '');
+  slide.innerHTML = `
+    <div class="kicker">Стрелка ${i + 1} из ${arrows.length}</div>
+    <h1>${a.from} → ${a.to}</h1>
+    <div class="route">Что передаётся по этой стрелке</div>
+    <div class="grid">
+      <div class="card data"><h3>Данные</h3><p>${a.data}</p></div>
+      <div class="card why"><h3>Зачем</h3><p>${a.why}</p></div>
+      <div class="card without"><h3>Без неё</h3><p>${a.without}</p></div>
+    </div>
+    <div class="foot"><span>Связка блоков в общей схеме</span><span>${i + 1} / ${arrows.length}</span></div>`;
+  deck.appendChild(slide);
+});
+
+const slides = [...document.querySelectorAll('.slide')];
+let i = 0;
+const counter = document.getElementById('counter');
+counter.textContent = '1 / ' + slides.length;
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+  counter.textContent = (i + 1) + ' / ' + slides.length;
+}
+document.getElementById('prev').onclick = () => show(i - 1);
+document.getElementById('next').onclick = () => show(i + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') show(i + 1);
+  if (e.key === 'ArrowLeft') show(i - 1);
+});
+</script>
+</body>
+</html>

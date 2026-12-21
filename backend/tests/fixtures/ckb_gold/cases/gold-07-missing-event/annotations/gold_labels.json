@@ -1,0 +1,65 @@
+{
+  "case_id": "gold-07-missing-event",
+  "scenario_id": "missing_event",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "event",
+    "gap"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-7a",
+      "version_id": "v1",
+      "path": "cases/gold-07-missing-event/documents/log.txt",
+      "sha256": "c6467895338ae7515d696d39e633c9ef6ac51c0a70d73ddf3ed5117a2b674a3a",
+      "text_length": 113,
+      "role": "log"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-missing-event",
+      "task_type": "missing_event",
+      "question_text": "???? ?? ???????? ???????????? ?? ???????? ?-005?",
+      "gold_assertions": [],
+      "gold_events": [
+        {
+          "event_id": "e1",
+          "status": "mentioned",
+          "event_type": "document_transfer",
+          "date": "2024-08-01",
+          "normalized_value": "transfer:contract:D-005",
+          "source_spans": [
+            {
+              "span_id": "doc-7a:s1",
+              "document_id": "doc-7a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 38,
+              "char_end": 71,
+              "quote": "??????? ?-005 ??????? 2024-08-01.",
+              "quote_sha256": "0f34fac63f3b512a09b83a9aa23db1bae839b8a16e4247e4131c32f1bc8e7bb5"
+            }
+          ]
+        }
+      ],
+      "gold_conflicts": [],
+      "gold_gaps": [
+        {
+          "gap_id": "g1",
+          "type": "missing_event",
+          "expected_event": "transfer:power_of_attorney:D-005",
+          "reason": "log contains contract and reconciliation act transfers but no power of attorney transfer"
+        }
+      ],
+      "expected_outcome": {
+        "answer_type": "gap",
+        "must_return_gap": true,
+        "must_not_assert_transfer": true
+      }
+    }
+  ]
+}

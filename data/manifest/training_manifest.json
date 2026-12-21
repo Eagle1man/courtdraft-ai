@@ -1,0 +1,34 @@
+{
+  "format": "courtdraft-training-manifest/v1",
+  "tool_version": "contamination-check/1",
+  "checked_at": "2026-12-11T12:52:09+00:00",
+  "contamination_status": "CLEAN",
+  "train_files": [
+    {
+      "path": "../artifacts/corpus/official-unverified/finetune/cpt_laws.jsonl",
+      "sha256": "e3692aa4c544abd1fc1d3c038db90f0ecacc9d4dbecd970cfc78ff739fc1b371",
+      "records": 2538,
+      "purpose": "finetune_laws"
+    },
+    {
+      "path": "../artifacts/corpus/official-unverified/finetune/cpt_practice.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0,
+      "purpose": "finetune_practice"
+    }
+  ],
+  "eval_sets": [
+    {
+      "path": "../artifacts/corpus/official-unverified/eval/laws_holdout.jsonl",
+      "sha256": "8082e55fd491e327b6d4afe10c839f3b7d33924c8acc6c365ad286fcf62a46db",
+      "records": 282
+    }
+  ],
+  "gold_sets": [
+    {
+      "path": "../artifacts/corpus/official-unverified/rag/practice.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "id": "criminal_hearing_scheduling",
+  "name": "Постановление о назначении судебного заседания",
+  "domain": "criminal",
+  "stage": "hearing_preparation",
+  "stage_label": "Подготовка к судебному заседанию (назначение заседания)",
+  "document_type": "resolution",
+  "description": "Постановление судьи о назначении судебного заседания по уголовному делу. Ст. 228, 230-234, 236 УПК РФ.",
+  "legal_basis": "ст. 228, 230-234, 236 УПК РФ",
+  "language": "ru",
+  "notes": "Шаблон описывает форму постановления, а не юридическое заключение. Применим к назначению заседания после предварительного слушания или после поступления дела без предварительного слушания. Даты, время, место, состав лиц и меры процессуального принуждения заполняются только из материалов дела; неподтверждённые данные — плейсхолдеры и пункт needs_check. Номера статей указаны только по registry/upk.json.",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "228",
+      "title": "Вопросы, подлежащие выяснению по поступившему в суд уголовному делу",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "решения судьи на предварительном слушании, включая назначение судебного заседания"
+    },
+    {
+      "code": "УПК",
+      "article": "230",
+      "title": "Меры по обеспечению исполнения наказания в виде штрафа, по обеспечению гражданского иска и возможной конфискации имущества",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "порядок назначения судебного заседания без проведения предварительного слушания"
+    },
+    {
+      "code": "УПК",
+      "article": "231",
+      "title": "Назначение судебного заседания",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "основание и форма постановления о назначении судебного заседания"
+    },
+    {
+      "code": "УПК",
+      "article": "232",
+      "title": "Вызовы в судебное заседание",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "вопросы о составе суда и участниках при назначении заседания"
+    },
+    {
+      "code": "УПК",
+      "article": "233",
+      "title": "Срок начала разбирательства в судебном заседании",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "место, дата и время судебного заседания"
+    },
+    {
+      "code": "УПК",
+      "article": "234",
+      "title": "Порядок проведения предварительного слушания",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "порядок и сроки направления постановления, вызовы и извещения"
+    },
+    {
+      "code": "УПК",
+      "article": "236",
+      "title": "Виды решений, принимаемых судьей на предварительном слушании",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальна",
+      "source": "registry/upk.json",
+      "role": "вопросы, разрешаемые судьёй по ходатайствам сторон, включая меру пресечения"
+    }
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "Суд, дата и место вынесения, судья, дело, состав суда и участники.",
+      "required_fields": [
+        "court_name",
+        "resolution_date",
+        "resolution_place",
+        "judge_name",
+        "case_number",
+        "defendant_name",
+        "court_composition"
+      ],
+      "prompt_hint": "Укажи суд, дату и место вынесения, судью, номер дела, подсудимого и состав суда. Не выдумывай состав коллегии, номер дела или ФИО; отсутствующее ставь плейсхолдером.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<COURT_NAME>>\n\nПОСТАНОВЛЕНИЕ\nо назначении судебного заседания\n\n<<RESOLUTION_PLACE>>  <<RESOLUTION_DATE>>\n\nСудья <<JUDGE_NAME>>,\nрассмотрев материалы уголовного дела <<CASE_NUMBER>> в отношении <<DEFENDANT_NAME>>,\nсостав суда: <<COURT_COMPOSITION>>,"
+    },
+    {
+      "key": "circumstances",
+      "name": "Установочная часть",
+      "purpose": "Основание назначения: итоги предварительного слушания или поступление дела без предварительного слушания.",
+      "required_fields": [
+        "appointment_basis",
+        "hearing_outcome",
+        "measure_status"
+      ],
+      "prompt_hint": "Опиши основание назначения заседания: поступление дела или итоги предварительного слушания. Укажи, какие решения приняты и как решён вопрос о мере пресечения, только если это подтверждено материалами. Не создавай процессуальных событий.",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "unresolved"
+      ],
+      "skeleton": "УСТАНОВИЛ:\n\n<<APPOINTMENT_BASIS>>\n\n<<HEARING_OUTCOME>>\n\nМера пресечения: <<MEASURE_STATUS>>."
+    },
+    {
+      "key": "operative",
+      "name": "Резолютивная часть",
+      "purpose": "Назначить заседание, дата/время/место, круг лиц, мера пресечения, вызовы и извещения.",
+      "required_fields": [
+        "hearing_date",
+        "hearing_time",
+        "hearing_place",
+        "hearing_type",
+        "persons_to_summon",
+        "measure_decision",
+        "notice_order"
+      ],
+      "prompt_hint": "Назначь судебное заседание с конкретными плейсхолдерами даты/времени/места, если точные данные не подтверждены. Укажи круг лиц, подлежащих вызову, форму заседания, решение о мере пресечения (оставить без изменения/изменить/отменить) только по материалам дела. Отдельно укажи извещение сторон.",
+      "evidence_categories": [
+        "case_facts",
+        "participants",
+        "legal_position"
+      ],
+      "skeleton": "РУКОВОДСТВУЯСЬ ст. 228, 230-234, 236 УПК РФ,\nПОСТАНОВИЛ:\n\n1. Назначить судебное заседание по уголовному делу <<CASE_NUMBER>> на <<HEARING_DATE>> <<HEARING_TIME>> в помещении <<HEARING_PLACE>>.\n2. Рассмотрение провести в <<HEARING_TYPE>>.\n3. Вызвать в судебное заседание: <<PERSONS_TO_SUMMON>>.\n4. Мера пресечения в отношении <<DEFENDANT_NAME>>: <<MEASURE_DECISION>>.\n5. Известить участников судопроизводства: <<NOTICE_ORDER>>."
+    },
+    {
+      "key": "signature",
+      "name": "Подпись",
+      "purpose": "Дата постановления и подпись судьи.",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Дата и подпись судьи обязательны. Не подставляй вымышленные ФИО.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<DATE>>\n\nСудья: <<SIGNATORY>>\n__________________ (подпись)"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<COURT_NAME>>",
+      "field": "court_name",
+      "description": "Наименование суда",
+      "required": true
+    },
+    {
+      "key": "<<RESOLUTION_PLACE>>",
+      "field": "resolution_place",
+      "description": "Место вынесения постановления",
+      "required": true
+    },
+    {
+      "key": "<<RESOLUTION_DATE>>",
+      "field": "resolution_date",
+      "description": "Дата вынесения постановления",
+      "required": true
+    },
+    {
+      "key": "<<JUDGE_NAME>>",
+      "field": "judge_name",
+      "description": "ФИО судьи (или плейсхолдер)",
+      "required": true
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<DEFENDANT_NAME>>",
+      "field": "defendant_name",
+      "description": "Подсудимый/обвиняемый (как в материалах дела)",
+      "required": true
+    },
+    {
+      "key": "<<COURT_COMPOSITION>>",
+      "field": "court_composition",
+      "description": "Состав суда (единолично/коллегиально) по материалам дела",
+      "required": true
+    },
+    {
+      "key": "<<APPOINTMENT_BASIS>>",
+      "field": "appointment_basis",
+      "description": "Основание назначения: поступление дела или завершение предварительного слушания",
+      "required": true
+    },
+    {
+      "key": "<<HEARING_OUTCOME>>",
+      "field": "hearing_outcome",
+      "description": "Итоги предварительного слушания/обстоятельства поступления дела",
+      "required": true
+    },
+    {
+      "key": "<<MEASURE_STATUS>>",
+      "field": "measure_status",
+      "description": "Сведения о мере пресечения на момент назначения",
+      "required": true
+    },
+    {
+      "key": "<<HEARING_DATE>>",
+      "field": "hearing_date",
+      "description": "Дата судебного заседания (плейсхолдер, если не подтверждена)",
+      "required": true
+    },
+    {
+      "key": "<<HEARING_TIME>>",
+      "field": "hearing_time",
+      "description": "Время судебного заседания (плейсхолдер, если не подтверждено)",
+      "required": true
+    },
+    {
+      "key": "<<HEARING_PLACE>>",
+      "field": "hearing_place",
+      "description": "Место судебного заседания (плейсхолдер, если не подтверждено)",
+      "required": true
+    },
+    {
+      "key": "<<HEARING_TYPE>>",
+      "field": "hearing_type",
+      "description": "Форма/вид судебного заседания (открытое и т.п.) по материалам дела",
+      "required": true
+    },
+    {
+      "key": "<<PERSONS_TO_SUMMON>>",
+      "field": "persons_to_summon",
+      "description": "Круг лиц, подлежащих вызову в судебное заседание",
+      "required": true
+    },
+    {
+      "key": "<<MEASURE_DECISION>>",
+      "field": "measure_decision",
+      "description": "Решение о мере пресечения (оставить без изменения/изменить/отменить)",
+      "required": true
+    },
+    {
+      "key": "<<NOTICE_ORDER>>",
+      "field": "notice_order",
+      "description": "Кого и как известить о заседании",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата постановления",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "Судья (подпись)",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "ЧТО НУЖНО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Проверьте реквизиты дела, ФИО судьи, подсудимого и состав суда по материалам дела.",
+      "Проверьте основание назначения: предварительное слушание или поступление дела без него; не создавайте процессуальных событий.",
+      "Проверьте дату, время и место судебного заседания; неподтверждённые данные оставьте плейсхолдерами.",
+      "Проверьте круг лиц, подлежащих вызову, и порядок извещения сторон.",
+      "Проверьте решение о мере пресечения (оставить без изменения/изменить/отменить) и основание.",
+      "Проверьте ссылки на статьи УПК РФ по действующей редакции; неподтверждённые нормы пометьте «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+      "Перед использованием подтвердите все факты по материалам дела и судебному протоколу."
+    ]
+  },
+  "required_elements": [
+    "Реквизиты суда и уголовного дела",
+    "Судья и состав суда",
+    "Основание назначения судебного заседания",
+    "Дата, время и место судебного заседания",
+    "Круг лиц, подлежащих вызову",
+    "Решение о мере пресечения",
+    "Порядок извещения сторон",
+    "Дата и подпись судьи"
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Заполненный шаблон criminal_hearing_scheduling",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "court_name",
+      "resolution_place",
+      "resolution_date",
+      "judge_name",
+      "case_number",
+      "defendant_name",
+      "court_composition",
+      "appointment_basis",
+      "hearing_outcome",
+      "measure_status",
+      "hearing_date",
+      "hearing_time",
+      "hearing_place",
+      "hearing_type",
+      "persons_to_summon",
+      "measure_decision",
+      "notice_order",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "resolution_place": {
+        "type": "string",
+        "minLength": 1
+      },
+      "resolution_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "judge_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defendant_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "court_composition": {
+        "type": "string",
+        "minLength": 1
+      },
+      "appointment_basis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "hearing_outcome": {
+        "type": "string",
+        "minLength": 1
+      },
+      "measure_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "hearing_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "hearing_time": {
+        "type": "string",
+        "minLength": 1
+      },
+      "hearing_place": {
+        "type": "string",
+        "minLength": 1
+      },
+      "hearing_type": {
+        "type": "string",
+        "minLength": 1
+      },
+      "persons_to_summon": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "measure_decision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "notice_order": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-11",
+  "evidence_categories": {
+    "case_metadata": "Реквизиты дела, суда, судьи, даты и места.",
+    "participants": "Подсудимый, защитник, потерпевший, прокурор, иные участники.",
+    "case_facts": "Обстоятельства поступления дела и предварительного слушания.",
+    "evidence": "Документы и протоколы, подтверждающие процессуальные решения.",
+    "legal_position": "Позиция по мере пресечения и процессуальным решениям.",
+    "unresolved": "Неподтверждённые сведения, требующие проверки."
+  }
+}

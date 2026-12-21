@@ -1,0 +1,28 @@
+[Unit]
+Description=CourtDraft AI - criminal profile (port 8082)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntuii
+Group=ubuntuii
+WorkingDirectory=/home/ubuntuii/courtdraft-ai/backend
+Environment=PYTHONUNBUFFERED=1
+Environment=PRODUCT_PROFILE=criminal
+Environment=CRIMINAL_ENABLED=true
+# Цитату выбирает код: модель возвращает номер готовой выдержки.
+Environment=CRIMINAL_CLAIM_MODE=select
+Environment=STORAGE_DIR=data/cases/criminal
+Environment=QDRANT_PATH=data/qdrant/criminal
+Environment=RESPONSE_CACHE_PATH=data/cache/criminal.sqlite
+# Секрет vault задаётся отдельно в /etc/systemd/system/courtdraft-criminal.service.d/vault.conf
+# и не хранится в репозитории.
+ExecStart=/home/ubuntuii/courtdraft-ai/backend/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8082
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,100 @@
+# Инвентаризация контура генерации проекта решения (CourtDraft AI)
+
+Дата: 2026-12-05. Основание: стратегия `writing-block (17).md` (разделы 3–11) + чтение кода `backend/app/` и `docs/`. Код/тесты не менялись.
+
+## 1) Карта «есть / частично / нет» по этапам стратегии
+
+| Этап стратегии (разд. 3–11) | Статус | Где реализовано (файлы/классы/функции) | Что уже есть | Чего не хватает до стратегии |
+|---|---|---|---|---|
+| 0. Диагностика 0% (разд. 2) | Частично | `docs/analysis-after-test-2026-11-03.md`, `docs/ollama-raw-probe.md`, `docs/quality-report.md`; кодовых диагностических маршрутов по отказу генерации нет | Есть исторические отчёты/пробы | Нет воспроизводимого A/B/C стенда (прямой Ollama / API / UI) в коде, нет фиксации причин отказа в трассе как отдельной диагностики |
+| 1. Инвентаризация документов | Есть (базово) | `app/services/case_service.py` (`CaseService`, загрузка/список), `app/api/routes/cases.py`, `app/ingestion/pipeline.py`, `app/ingestion/extract.py`, `app/ingestion/chunking.py`, `app/storage/case_files.py`, `app/models/entities.py` (`Case`, `CaseDocument`, `DocumentChunk`) | Дело, документы, чанки, тип/страницы/текст, хранение файлов; ingestion пайплайн | Нет отдельного «инвентарного отчёта» по делу (полнота/пропуски/класс документа) как артефакта оркестратора; классификация типа документа эвристическая, не контракт этапа |
+| 2. Извлечение требований сторон | Частично | `app/drafting/requirements.py` (`extract_requirements`, `extract_counter_claims`, `extract_parties`, `extract_procedure`, `fill_missing_amounts`); `app/drafting/claim_model.py`, `app/drafting/claim_draft.py`, `app/agents/claim_phrases.py`; `app/passport_ai/*` (`classify.py`, `extract.py`, `reconcile.py`, `assembler.py`, `service.py`) | Для иска/резолютивной части: извлечение денежных/немонетарных требований, встречных, сторон, процедуры; отдельный паспорт-ИИ контур | Нет общего этапа «требования сторон» для судебного решения (истец/ответчик/третьи лица) как единой структуры; извлечение привязано к иску/оперативке, не к матрице спора; покрытие неунифицировано |
+| 3. Извлечение фактов | Частично (есть 2 контура) | `app/agents/evidence_pack.py` (`build_evidence_pack`, `EvidenceItem`, категории claims/objections/evidence/protocol_findings/established_facts/legal_position/disputed_facts, `extract_money/dates`); `app/answer_contract/facts.py` (`from_pack`, `ExtractedFact`); `app/passport_ai/*`; `app/ingestion/passport.py` | Факты как цитируемые фрагменты с источником/страницей/категорией/суммами; детерминированный preflight-контракт фактов | Нет канонической модели факта стратегии (`F-001`, `status SUPPORTED/DISPUTED/UNSUPPORTED/CONTRADICTED`, `linked_issues`, char-span в едином формате). Категоризация — эвристики по предложениям, не доказательная экстракция с разрешением конфликтов |
+| 4. Построение хронологии | Нет (как этап) | Косвенно: `app/agents/evidence_pack.py` (`extract_dates`), `app/verification/date_engine.py`, `app/drafting/date_guard.py` | Даты извлекаются и проверяются | Нет сущности/сервиса таймлайна (событие-дата-источник-статус), нет нормализации порядка событий, нет связи событий с вопросами/фактами |
+| 5. Матрица спорных вопросов | Нет (целевой формы) | Частичная замена: `app/verification/matrix.py` (`build_matrix` — только денежные требования из claims + покрытие суммой в тексте); `app/verification/subject_of_proof.py` (`proof_matrix`, `proof_gaps`) | Есть матрица покрытия денежных требований и матрица предмета доказывания (generic/debt/supply/services/lease) | Нет матрицы «вопрос ↔ позиция истца ↔ позиция ответчика ↔ доказательства ↔ статус/пробел/противоречие» по всем вопросам дела; текущая матрица не моделирует спор и не управляет генерацией |
+| 6. Матрица доказательств | Частично | `app/verification/evidence_assessment.py` (`evaluate_evidence_assessment`), `app/verification/proof.py` (`proof_matrix`), `app/verification/subject_of_proof.py`, `app/agents/evidence_pack.py` (категории evidence/objections) | Проверка оценки доказательств в тексте, проверка наличия доказательств по предмету доказывания; ссылки на документы в пакете | Нет явной структуры «issue -> evidence[{doc,fact,relation SUPPORTS/CONTRADICTS/...}]» как входа генерации; нет связки факт↔вопрос↔отношение; оценка в основном постфактум по тексту |
+| 7. Подготовка правовой базы | Частично | `app/rag/laws.py` (`law_context_for_case`, `materials_law_context`), `app/rag/store.py`, `app/rag/retrieval.py`, `app/services/legal_corpus.py`, `app/services/legal_sources.py`, `app/services/norm_chain_verifier.py`, `app/verification/legal_refs.py`, `app/verification/laws.py` | Поиск норм (RAG/материалы), контекст норм в промпт, извлечение/проверка ссылок на нормы, проверка цепочки норм | Нет обязательного этапа «проверенный набор правовых оснований» с полями редакция/период действия/дата проверки на каждый issue; фильтр по `filing_date` есть точечно, но не оформлен как gate правовой базы; нет стоп-правила «норма не подтверждена → блок раздела» |
+| 8. План судебного решения | Нет (целевой формы) | Косвенно: `app/services/draft_template.py` (чеклист/скелеты для исков/ходатайств — другой тип документа); шаблон JSON в `data/templates/*` через `load_template` (используется в `draft_agent`/`draft_service`); `app/orchestrator/graph.py` (`plan` = Answer Contract preflight) | Есть секции шаблона акта и порядок генерации; plan-узел оркестратора проверяет допуск фактов | Нет `DRAFT_DECISION`-плана со статусами `READY/NEEDS_REVIEW/BLOCKED/GENERATED/VALIDATED/REJECTED` по разделам; план не строится из матриц/пробелов и не управляет блокировками |
+| 9. Генерация разделов | Частично (есть, но не по целевой декомпозиции) | `app/agents/draft_agent.py` (`generate_draft`, `build_section_prompt`, `_build_intro/descriptive/established/motivating/operative/objections_section`); `app/services/draft_service.py` (`generate`); `app/orchestrator/graph.py` (`draft` node вызывает `DraftService.generate`) | Пораздельная генерация есть; часть разделов rule-based (intro/descriptive/operative/objections/часть motivating/established), LLM для остальных; retry с якорем; section retrieval | Это не целевые задачи `DRAFT_INTRO/DESCRIPTION/CIRCUMSTANCES/EVIDENCE_ASSESSMENT/LEGAL_REASONING/OPERATIVE` как независимые контракты с отдельными входами/схемами. «Оценка доказательств» и «правовое обоснование» не выделены отдельными этапами; оркестратор вызывает цельный `DraftService.generate`, а не секционные задачи |
+| 10. Проверка сгенерированных разделов | Частично (сильно развито, но не в форме пайплайна стратегии) | `app/verification/engine.py` (`verify_draft`, 100+ проверок), `app/verification/deterministic.py`, `app/verification/claims.py`, `app/verification/numbers.py`, `app/verification/legal_refs.py`, `app/verification/forbidden_refs.py`, `app/verification/evidence_assessment.py`, `app/verification/matrix.py`, `app/verification/proof.py`, `app/verification/recheck.py`; `app/drafting/numeric_guard.py`, `date_guard.py`, `section_quality.py` | Есть fact grounding по числам/цитатам/источникам, legal refs, даты/суммы, согласованность сумм, проверка доказательств, утечки ПДн, правила по разделам, recheck | Нет явного пайплайна `Fact/Legal/Amount/Date/Cross-Section` как отдельных gate-стадий с одинаковым контрактом результата на раздел; legal grounding проверяет ссылки/наличие, но не «каждое правовое положение привязано к проверенной норме-основанию issue»; исправление — через review_hints/fix loop, не локальный patch по классификации ошибки |
+| 11. Сборка проекта решения | Частично | `app/agents/draft_agent.py` (`DraftResult.text`, `text_override`); `app/services/draft_service.py` (сохранение `Draft`/`DraftVersion`/`Verification`); `app/services/export_docx.py`; `app/orchestrator/graph.py` (`final` — фильтр цитат/инъекций, финализация trace) | Текст собирается, версии/проверка сохраняются, DOCX экспорт есть, финальный санитаринг цитат/инъекций в оркестраторе | Сборка не управляется планом статусов разделов; нет артефакта «частичный проект + перечень недостающих сведений/блокировок» как целевого результата этапа (есть gaps/review, но не единый отчёт сборки) |
+| 12. Draft Orchestrator / DRAFT_DECISION | Частично | `app/orchestrator/graph.py` (`build_orchestrator_graph`, узлы plan→retrieve→analyze→draft→verify→fix→final/abstain/failed); `service.py` (`build_deps`, `run_orchestrator`); `state.py` (`AgentStage/RunState/AgentBudget`); `supervisor.py`; `trace.py`; `tools.py` | Есть оркестратор с бюджетом, трассой, Answer Contract gate, fix-loop (max 2), финальной фильтрацией цитат | Это не `Draft Orchestrator` стратегии: нет task type `DRAFT_DECISION` как продуктового маршрута, нет этапов issues/evidence-matrix/legal-base/plan; `analyze` — детерминированная сводка, `draft` вызывает монолитный `DraftService.generate` (повторная внутренняя проверка), `retrieve` — поиск корпуса, не сбор правовой базы по вопросам |
+| 13. Обучение / Draft LoRA / dataset | Нет в runtime-коде продукта (есть инфраструктура distillation) | `app/distillation/*`, `app/api/routes/distillation.py`, `docs/distillation/*`, тесты `test_distillation_*` | Есть инфраструктура дистилляции/датасетов/оценки (общая) | Нет выделенного `Draft Decision LoRA` контура, нет DRAFT_* категорий обучающих примеров, нет отдельного task router/schemas/метрик под генерацию решения; существующий факт-контур не оформлен как защищённый baseline-адаптер в коде |
+
+## 2) Что уже покрыто тестами (по наблюдаемым тестовым модулям)
+
+| Контур | Тесты (примеры) |
+|---|---|
+| Оркестратор (граф/сервис/состояние/trace/tools/бюджет/fix-loop/contract stop) | `tests/test_orchestrator_graph.py` (happy path, contract stop, fix loop/cap, non-fixable, budget stop, exception), `test_orchestrator_service.py`, `test_orchestrator_state.py`, `test_orchestrator_tools.py`, `test_orchestrator_e2e.py`, `test_orchestrator_api.py` |
+| Answer Contract / preflight | `tests/test_answer_contract.py` (цитата/abstain/prompt context/ungrounded amount/invalid date/no facts) |
+| Draft service / API / версии / lifecycle | `tests/test_drafts.py` (pack save, generate/save version/verification, criminal refusal, claim path, pipeline flag, judge answers, edit/reverify, API endpoints/status), `test_draft_agent_operative.py`, `test_draft_separation.py` |
+| Evidence/facts/pack смежно | `tests/test_fact_extraction.py`, `test_case_facts.py`, `test_fav_*` (candidates/eir/metrics/review/schema/store/thresholds/…), `test_passport_ai*.py`, `test_passport*.py` |
+| Требования/исковая модель/operative | `tests/test_requirements*.py` (benchmark/components/anaphora/window/source/small_amounts/lock/above), `test_claim_*.py`, `test_amount_*`, `test_counterclaim*.py`, `test_non_money_claims.py`, `test_pretrial.py`, `test_operative.py` |
+| Матрицы/предмет доказывания/оценка доказательств | `tests/test_proof_matrices.py` (supply/loan/services/lease, gaps/covered), `test_subject_of_proof.py`, `test_evidence_assessment.py`, `test_evidence_head.py`, `test_evidence_spread.py`, `test_evidence_validation.py` |
+| Верификация/доказательственность/нормы/даты/суммы | `tests/test_verification_contracts.py`, `test_verification_law_forms.py`, `test_deterministic_checks.py`, `test_legal_refs_matrix.py`, `test_laws.py`, `test_law_norm_ref.py`, `test_forbidden_refs.py`, `test_date_guard.py`, `test_numeric_guard.py`, `test_jurisdiction.py`, `test_review_findings.py`, `test_section_quality.py`, `test_suggest_edits.py`, `test_stage3_regressions.py` |
+| RAG/правовой контекст/поиск | `tests/test_rag.py`, `test_rag_filters.py`, `test_rag_laws.py`, `test_pageindex.py`, `test_section_retrieval.py` (есть файл) |
+| Ingestion/guard/PII/маскирование | `tests/test_ingestion.py`, `test_injection*.py`, `test_masking_*.py`, `test_pii_audit.py`, `test_llm_guard.py`, `test_document_access.py` |
+| Distillation/обучение-инфра | `tests/test_distillation_*.py` (dataset/pipeline/validators/training config/registry/teacher/e2e и др.) |
+
+Пробелы покрытия относительно стратегии (важно): нет тестов на «матрицу спорных вопросов» как сущность, нет тестов на таймлайн-этап, нет тестов на план решения со статусами блокировки, нет тестов на отдельный `DRAFT_DECISION` task router/контракт секционных задач, нет end-to-end теста «полный проект решения собран из этапов 1–11».
+
+## 3) Оценка переиспользования
+
+### Можно переиспользовать как есть (основа)
+- **Оркестратор-каркас**: `app/orchestrator/{graph,service,state,supervisor,trace,tools}.py` — стадии, бюджет, трасса, fail/abstain/final, fix-loop. Хорошая база для `Draft Orchestrator`, но нужно расширять граф.
+- **Answer Contract / preflight gate**: `app/answer_contract/*` — блокировка генерации при неподтверждённых фактах (соответствует принципу «не выдумывать»).
+- **Evidence Pack**: `app/agents/evidence_pack.py` — сбор фактов/сумм/дат/участников/документов с provenance; вход для генерации и проверок.
+- **Rule-based секции и нормализация**: `app/drafting/{operative,requirements,determination,date_guard,numeric_guard,section_quality,judge_inputs}.py` — детерминированные числа/оперативка/ограничения.
+- **Verification engine**: `app/verification/*` — большой набор проверок (суммы, даты, нормы, ссылки, доказательства, предмет доказывания, утечки, согласованность). Это главный актив для этапа 11 стратегии.
+- **RAG норм**: `app/rag/laws.py` + `app/services/legal_*` + store/retrieval — основа правового контура.
+- **Сохранение/версии/экспорт/API**: `app/services/draft_service.py`, `app/api/routes/drafts.py`, `app/services/export_docx.py`.
+
+### Нужно доработать
+- **`EvidenceItem`/fact model**: расширить до контракта стратегии (стабильный fact_id, статус подтверждения, связь с вопросом, char_start/end в нормализованном виде, disputed/contradicted).
+- **`draft_agent.generate_draft`**: разделить на явные задачи секций с отдельными входными контрактами; сейчас одна функция знает слишком много и смешивает правила/LLM/ретраи.
+- **Оркестратор graph**: заменить `plan=только preflight` и `draft=монолитный DraftService.generate` на этапы strategy (issues/evidence-matrix/legal-base/plan/section tasks/section verify/assembly).
+- **`matrix.py`**: из проверки денежных сумм превратить в реестр требований/вопросов (или добавить новый модуль), включая немонетарные вопросы и позиции сторон.
+- **Legal context**: сделать проверяемый объект «правовое основание» (норма+источник+редакция/дата проверки+вопрос) вместо только текстовых блоков в промпт.
+- **Verification**: разложить на проверяльщики по типу (fact/legal/amount/date/cross-section) и на уровень «весь документ / раздел / утверждение», вернуть машиночитаемую классификацию для локального исправления.
+- **DraftService**: отделить сборку артефактов этапов от монолитного `generate()`; сохранять промежуточные результаты (матрицы, план, проверенные основания, статус разделов).
+
+### Создавать с нуля
+- **Тип задачи `DRAFT_DECISION`** + task router/registry для генерации проекта (стратегия 4.1/12.1) — отдельный от fact extraction/claim.
+- **Issue matrix service/model** (вопрос, позиции истца/ответчика, доказательства, пробелы, противоречия, связь с фактами).
+- **Evidence relation model** (`SUPPORTS/CONTRADICTS/RELATES`, привязка к issue/fact/source span).
+- **Timeline builder** (хронология процессуальных/материальных событий с источниками).
+- **Decision plan model** (разделы, статусы READY/NEEDS_REVIEW/BLOCKED/GENERATED/VALIDATED/REJECTED, зависимости от недостающих данных).
+- **Section task contracts/schemas** для `DRAFT_INTRO/DESCRIPTION/CIRCUMSTANCES/EVIDENCE_ASSESSMENT/LEGAL_REASONING/OPERATIVE` (вход/выход/валидатор).
+- **Assembler report**: итоговая сборка + отчёт недостающих сведений/блокировок/неподтверждённых мест.
+- **Draft-specific dataset/eval контур** (DRAFT_* категории, метрики из раздела 14) — код/пайплайн подготовки данных и прогона бенчмарка.
+
+## 4) Предлагаемый порядок работ (без реализации) и риск
+
+| Очередь | Работа | Зачем сначала | Риск | Зависимости |
+|---:|---|---|---|---|
+| 1 | Зафиксировать диагностический стенд A/B/C для `DRAFT_DECISION` (Ollama/API/UI) и логировать причину отказа/валидации | Стратегия разд. 2: иначе снова лечим не ту причину | Низкий тех., высокий диагностический (может вскрыть неожиданный блокер) | Текущий `/draft` + оркестратор trace |
+| 2 | Ввести `DRAFT_DECISION` как отдельный task/контракт + схемы артефактов этапов (fact/issue/evidence/legal/plan/section result) | Без контракта нельзя безопасно разложить монолит | Средний (затрагивает API/сервисные границы) | (1) |
+| 3 | Нормализовать Evidence Pack → Fact Registry (статусы, стабильные ID, spans, связи) поверх `evidence_pack`/`answer_contract` | Уже есть источники и preflight; это минимальный мост к стратегии | Средний (миграция формата, риск поломки текущих проверок) | (2) |
+| 4 | Построить Issue Matrix + Evidence Matrix (rule-first, из pack/requirements/objections/evidence) | Разделы мотивировки должны опираться на вопросы/доказательства, а не на сырой список фактов | Высокий (качество извлечения спора) | (3) |
+| 5 | Добавить Timeline builder (детерминированно из дат/событий pack) | Нужен для обстоятельств/описательной части и проверок дат | Низкий/средний | (3) |
+| 6 | Оформить Legal Base stage (проверенные нормы с редакцией/датой проверки/привязкой к issue) поверх RAG/legal_sources | Убирает «норма из промпта без gate» | Средний (данные о редакциях могут быть неполными) | (3),(4) |
+| 7 | Добавить Decision Plan (статусы разделов) и planner-узел в оркестратор | Управляет блокировками и частичной сборкой | Средний | (4),(5),(6) |
+| 8 | Разбить генерацию на section tasks с узкими входами и отдельными валидаторами; оркестратор вызывает задачи, а не монолитный generate | Ключевой переход стратегии 3/10 | Высокий (регресс качества/совместимости API) | (7) |
+| 9 | Вынести verification в секционные gate-проверки + классификацию ошибок для локального fix | Нужен контролируемый repair loop | Средний/высокий | (8) |
+| 10 | Сборщик: частичный документ + отчёт недостающих сведений/блокировок/неподтверждённого | Продуктовый результат при неполных данных | Низкий/средний | (7)-(9) |
+| 11 | Draft Decision dataset/eval (DRAFT_*), регресс на fact extraction, только потом LoRA | Стратегия 12–14: обучение после контура и метрик | Высокий (данные/утечки/стоимость) | (8)-(10), данные |
+
+## 5) Ключевые наблюдения (факты)
+
+- В коде уже есть реальный каркас оркестратора (`plan→retrieve→analyze→draft→verify→fix→final`) и Answer Contract, но `draft` делегирует в монолитный `DraftService.generate()`, который сам строит pack/law context/проект/verification/сохраняет в БД.
+- Генерация уже секционная (`generate_draft`) и частично rule-based: `operative/objections/introductory/descriptive` и частично `established/motivating` строятся правилами; LLM ограничен якорями/бюджетом/постобработкой.
+- «Матрица» в коде есть, но это матрица покрытия денежных требований/предмета доказывания (`verification/matrix.py`, `verification/proof.py`), а не матрица спорных вопросов стратегии.
+- Правовая база присутствует как RAG-контекст и проверки ссылок, но не как проверенный этап с объектом «подтверждённая норма для вопроса».
+- Сильная сторона проекта — детерминированная верификация и запрет на выдумку чисел/норм (много проверок и тестов). Слабая относительно стратегии — нет промежуточных юридических артефактов (issue matrix, evidence relations, timeline, decision plan) как контрактов пайплайна.
+- Расхождение документации: `docs/architecture.md` описывает состояние «Фазы 1–2/3», но код содержит существенно более поздние контуры (orchestrator, verification, passport_ai, distillation, criminal, rag, drafts API).
+
+## 6) Ограничения этого анализа
+
+- Анализ выполнен статически (чтение кода/доков/имён тестов); тесты не запускались.
+- В некоторых местах просмотрены начала файлов/сигнатуры (большие модули: `draft_service.py`, `draft_agent.py`, `evidence_pack.py`, `verification/engine.py`), поэтому выводы о покрытии основаны на подтверждённых фрагментах и структуре репозитория, а не на полном построчном аудите каждого правила.
+- Вне scope: предложения по изменению кода; создан только этот отчёт.

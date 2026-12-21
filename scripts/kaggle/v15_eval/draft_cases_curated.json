@@ -1,0 +1,86 @@
+[
+  {
+    "case_id": "lora-case-038",
+    "doc_id": "lora-case-038-01_claim",
+    "contains": "просит взыскать с ответчика 5341",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-038",
+    "doc_id": "lora-case-038-05_protocol",
+    "contains": "исковые требования Организация поддержала",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "lora-case-039",
+    "doc_id": "lora-case-039-01_claim",
+    "contains": "просит взыскать с ответчика ввиду отказа",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-039",
+    "doc_id": "lora-case-039-05_protocol",
+    "contains": "ходатайство об утверждении мирового соглашения",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "gold-case-2-101-2025",
+    "doc_id": "gold-case-2-101-2025-01-исковое-заявление",
+    "contains": "сумму основного долга по договору займа",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "gold-case-2-101-2025",
+    "doc_id": "gold-case-2-101-2025-06-возражение-отзыв-ответчика",
+    "contains": "В удовлетворении требования о взыскании процентов",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "lora-case-033",
+    "doc_id": "lora-case-033-01_claim",
+    "contains": "просил суд взыскать с ответчика указанную задолженность",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-033",
+    "doc_id": "lora-case-033-05_protocol",
+    "contains": "просила прекратить производство по делу",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "lora-case-034",
+    "doc_id": "lora-case-034-01_claim",
+    "contains": "Просил взыскать с ответчика <ФИО2> сумму задолженности за бездоговорное потребление",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-034",
+    "doc_id": "lora-case-034-05_protocol",
+    "contains": "исковые требования признал в полном объеме",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "lora-case-035",
+    "doc_id": "lora-case-035-01_claim",
+    "contains": "о взыскании задолженности по водоснабжению и водоотведению",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-035",
+    "doc_id": "lora-case-035-05_protocol",
+    "contains": "просит взыскать указанную сумму и взыскать судебные расходы",
+    "rule": "protocol_position"
+  },
+  {
+    "case_id": "lora-case-037",
+    "doc_id": "lora-case-037-01_claim",
+    "contains": "просил взыскать с ответчиков в солидарном порядке",
+    "rule": "claim_request"
+  },
+  {
+    "case_id": "lora-case-037",
+    "doc_id": "lora-case-037-05_protocol",
+    "contains": "просил суд принять отказ от иска",
+    "rule": "protocol_position"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "case_id": "gold-05-correction",
+  "scenario_id": "correction_new_version",
+  "question_id": "q-correction",
+  "task_type": "correction",
+  "analysis_units": [
+    "assertion",
+    "span",
+    "version"
+  ],
+  "question_text": "?????? ?????????? ????? ????????????? ?? ???????? ?-003?",
+  "documents": [
+    {
+      "document_id": "doc-5a",
+      "version_id": "v1",
+      "path": "documents/notice_v1.txt",
+      "role": "notice"
+    },
+    {
+      "document_id": "doc-5b",
+      "version_id": "v1",
+      "path": "documents/notice_correction.txt",
+      "role": "correction_notice"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

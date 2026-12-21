@@ -1,0 +1,725 @@
+{
+  "description": "PII-safe runtime-кейсы для Event Registry (Phase 3 runtime contract). Проверяют связку fact+span -> event candidate/mention, конфликты, review и детерминизм. Никаких реальных персональных данных.",
+  "identity_version": "v1",
+  "normalization_version": "norm_v1",
+  "cases": [
+    {
+      "id": "fact_span_creates_event_candidate",
+      "description": "Факт с валидным span и полными anchors формирует mention и event candidate детерминированно.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-001",
+          "case_id": "case-rt-001",
+          "fact_type": "payment",
+          "statement": "Сторона А передала Стороне Б 100000 руб. 10.01.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-01-10",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "span_id": "span-rt-001"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-001",
+          "case_id": "case-rt-001",
+          "document_id": "doc-rt-001",
+          "source_ref": "case-rt-001/doc-rt-001/p1",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 62,
+          "quote_text": "Сторона А передала Стороне Б 100000 руб. 10.01.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-001",
+            "fact_id": "fact-rt-001",
+            "case_id": "case-rt-001",
+            "event_type": "payment",
+            "span_id": "span-rt-001",
+            "document_id": "doc-rt-001",
+            "quote_text": "Сторона А передала Стороне Б 100000 руб. 10.01.2025.",
+            "factual_action_date": "2025-01-10",
+            "amount_minor_units": 10000000,
+            "currency": "RUB"
+          }
+        ],
+        "event_candidate": {
+          "event_id": "event-rt-001",
+          "case_id": "case-rt-001",
+          "event_type": "payment",
+          "status": "candidate",
+          "primary_date": "2025-01-10",
+          "primary_amount_minor_units": 10000000,
+          "primary_currency": "RUB",
+          "identity_key": "v1|case-rt-001|payment|2025-01-10|actor:side-a|amount:10000000rub",
+          "mention_ids": ["mention-rt-001"],
+          "fact_ids": ["fact-rt-001"],
+          "span_ids": ["span-rt-001"]
+        },
+        "decision": "CREATE_CANDIDATE",
+        "blockers": [],
+        "review_required": false,
+        "deterministic": true
+      }
+    },
+    {
+      "id": "missing_span_blocks_event_creation",
+      "description": "Факт без span/provenance не может создать подтверждённый event; требуется review.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-002",
+          "case_id": "case-rt-002",
+          "fact_type": "contract_signed",
+          "statement": "Договор подписан 15.02.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-02-15",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": null
+        }
+      ],
+      "spans": [],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-002",
+            "fact_id": "fact-rt-002",
+            "case_id": "case-rt-002",
+            "event_type": "contract_signed",
+            "span_id": null,
+            "document_id": null,
+            "quote_text": "Договор подписан 15.02.2025.",
+            "factual_action_date": "2025-02-15",
+            "amount_minor_units": null,
+            "currency": null
+          }
+        ],
+        "event_candidate": null,
+        "decision": "REVIEW",
+        "blockers": ["MISSING_EVIDENCE_SPAN"],
+        "review_required": true,
+        "deterministic": true
+      }
+    },
+    {
+      "id": "date_conflict_prevents_auto_merge",
+      "description": "Два факта с одинаковыми участниками/суммой, но разными фактическими датами дают конфликт дат и не auto-merge.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-003-a",
+          "case_id": "case-rt-003",
+          "fact_type": "delivery",
+          "statement": "Товар передан 05.03.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-03-05",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": "span-rt-003-a"
+        },
+        {
+          "fact_id": "fact-rt-003-b",
+          "case_id": "case-rt-003",
+          "fact_type": "delivery",
+          "statement": "Товар передан 20.03.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-03-20",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": "span-rt-003-b"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-003-a",
+          "case_id": "case-rt-003",
+          "document_id": "doc-rt-003-1",
+          "source_ref": "case-rt-003/doc-rt-003-1/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 26,
+          "quote_text": "Товар передан 05.03.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-rt-003-b",
+          "case_id": "case-rt-003",
+          "document_id": "doc-rt-003-2",
+          "source_ref": "case-rt-003/doc-rt-003-2/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 26,
+          "quote_text": "Товар передан 20.03.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-003-a",
+            "fact_id": "fact-rt-003-a",
+            "case_id": "case-rt-003",
+            "event_type": "delivery",
+            "span_id": "span-rt-003-a",
+            "document_id": "doc-rt-003-1",
+            "quote_text": "Товар передан 05.03.2025.",
+            "factual_action_date": "2025-03-05",
+            "amount_minor_units": null,
+            "currency": null
+          },
+          {
+            "mention_id": "mention-rt-003-b",
+            "fact_id": "fact-rt-003-b",
+            "case_id": "case-rt-003",
+            "event_type": "delivery",
+            "span_id": "span-rt-003-b",
+            "document_id": "doc-rt-003-2",
+            "quote_text": "Товар передан 20.03.2025.",
+            "factual_action_date": "2025-03-20",
+            "amount_minor_units": null,
+            "currency": null
+          }
+        ],
+        "event_candidate": null,
+        "event_candidates": [
+          {
+            "event_id": "event-rt-003-a",
+            "case_id": "case-rt-003",
+            "event_type": "delivery",
+            "status": "candidate",
+            "primary_date": "2025-03-05",
+            "primary_amount_minor_units": null,
+            "primary_currency": null,
+            "identity_key": "v1|case-rt-003|delivery|2025-03-05|actor:side-a|amount:none",
+            "mention_ids": ["mention-rt-003-a"],
+            "fact_ids": ["fact-rt-003-a"],
+            "span_ids": ["span-rt-003-a"]
+          },
+          {
+            "event_id": "event-rt-003-b",
+            "case_id": "case-rt-003",
+            "event_type": "delivery",
+            "status": "candidate",
+            "primary_date": "2025-03-20",
+            "primary_amount_minor_units": null,
+            "primary_currency": null,
+            "identity_key": "v1|case-rt-003|delivery|2025-03-20|actor:side-a|amount:none",
+            "mention_ids": ["mention-rt-003-b"],
+            "fact_ids": ["fact-rt-003-b"],
+            "span_ids": ["span-rt-003-b"]
+          }
+        ],
+        "decision": "NO_MERGE",
+        "blockers": ["DATE_CONFLICT"],
+        "review_required": false,
+        "deterministic": true
+      }
+    },
+    {
+      "id": "amount_conflict_prevents_auto_merge",
+      "description": "Два платежа в одну дату с разной суммой не объединяются автоматически.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-004-a",
+          "case_id": "case-rt-004",
+          "fact_type": "payment",
+          "statement": "Сторона А оплатила 100000 руб. 01.04.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-04-01",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "span_id": "span-rt-004-a"
+        },
+        {
+          "fact_id": "fact-rt-004-b",
+          "case_id": "case-rt-004",
+          "fact_type": "payment",
+          "statement": "Сторона А оплатила 120000 руб. 01.04.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-04-01",
+          "amount_minor_units": 12000000,
+          "currency": "RUB",
+          "span_id": "span-rt-004-b"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-004-a",
+          "case_id": "case-rt-004",
+          "document_id": "doc-rt-004-1",
+          "source_ref": "case-rt-004/doc-rt-004-1/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 43,
+          "quote_text": "Сторона А оплатила 100000 руб. 01.04.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-rt-004-b",
+          "case_id": "case-rt-004",
+          "document_id": "doc-rt-004-2",
+          "source_ref": "case-rt-004/doc-rt-004-2/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 43,
+          "quote_text": "Сторона А оплатила 120000 руб. 01.04.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-004-a",
+            "fact_id": "fact-rt-004-a",
+            "case_id": "case-rt-004",
+            "event_type": "payment",
+            "span_id": "span-rt-004-a",
+            "document_id": "doc-rt-004-1",
+            "quote_text": "Сторона А оплатила 100000 руб. 01.04.2025.",
+            "factual_action_date": "2025-04-01",
+            "amount_minor_units": 10000000,
+            "currency": "RUB"
+          },
+          {
+            "mention_id": "mention-rt-004-b",
+            "fact_id": "fact-rt-004-b",
+            "case_id": "case-rt-004",
+            "event_type": "payment",
+            "span_id": "span-rt-004-b",
+            "document_id": "doc-rt-004-2",
+            "quote_text": "Сторона А оплатила 120000 руб. 01.04.2025.",
+            "factual_action_date": "2025-04-01",
+            "amount_minor_units": 12000000,
+            "currency": "RUB"
+          }
+        ],
+        "event_candidate": null,
+        "event_candidates": [
+          {
+            "event_id": "event-rt-004-a",
+            "case_id": "case-rt-004",
+            "event_type": "payment",
+            "status": "candidate",
+            "primary_date": "2025-04-01",
+            "primary_amount_minor_units": 10000000,
+            "primary_currency": "RUB",
+            "identity_key": "v1|case-rt-004|payment|2025-04-01|actor:side-a|amount:10000000rub",
+            "mention_ids": ["mention-rt-004-a"],
+            "fact_ids": ["fact-rt-004-a"],
+            "span_ids": ["span-rt-004-a"]
+          },
+          {
+            "event_id": "event-rt-004-b",
+            "case_id": "case-rt-004",
+            "event_type": "payment",
+            "status": "candidate",
+            "primary_date": "2025-04-01",
+            "primary_amount_minor_units": 12000000,
+            "primary_currency": "RUB",
+            "identity_key": "v1|case-rt-004|payment|2025-04-01|actor:side-a|amount:12000000rub",
+            "mention_ids": ["mention-rt-004-b"],
+            "fact_ids": ["fact-rt-004-b"],
+            "span_ids": ["span-rt-004-b"]
+          }
+        ],
+        "decision": "NO_MERGE",
+        "blockers": ["AMOUNT_CONFLICT"],
+        "review_required": true,
+        "deterministic": true
+      }
+    },
+    {
+      "id": "cross_case_blocked",
+      "description": "Одинаковые факты из разных дел не объединяются в один event.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-005-a",
+          "case_id": "case-rt-005-a",
+          "fact_type": "payment",
+          "statement": "Сторона А оплатила 50000 руб. 10.05.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-05-10",
+          "amount_minor_units": 5000000,
+          "currency": "RUB",
+          "span_id": "span-rt-005-a"
+        },
+        {
+          "fact_id": "fact-rt-005-b",
+          "case_id": "case-rt-005-b",
+          "fact_type": "payment",
+          "statement": "Сторона А оплатила 50000 руб. 10.05.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-05-10",
+          "amount_minor_units": 5000000,
+          "currency": "RUB",
+          "span_id": "span-rt-005-b"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-005-a",
+          "case_id": "case-rt-005-a",
+          "document_id": "doc-rt-005-a",
+          "source_ref": "case-rt-005-a/doc-rt-005-a/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 42,
+          "quote_text": "Сторона А оплатила 50000 руб. 10.05.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-rt-005-b",
+          "case_id": "case-rt-005-b",
+          "document_id": "doc-rt-005-b",
+          "source_ref": "case-rt-005-b/doc-rt-005-b/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 42,
+          "quote_text": "Сторона А оплатила 50000 руб. 10.05.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-005-a",
+            "fact_id": "fact-rt-005-a",
+            "case_id": "case-rt-005-a",
+            "event_type": "payment",
+            "span_id": "span-rt-005-a",
+            "document_id": "doc-rt-005-a",
+            "quote_text": "Сторона А оплатила 50000 руб. 10.05.2025.",
+            "factual_action_date": "2025-05-10",
+            "amount_minor_units": 5000000,
+            "currency": "RUB"
+          },
+          {
+            "mention_id": "mention-rt-005-b",
+            "fact_id": "fact-rt-005-b",
+            "case_id": "case-rt-005-b",
+            "event_type": "payment",
+            "span_id": "span-rt-005-b",
+            "document_id": "doc-rt-005-b",
+            "quote_text": "Сторона А оплатила 50000 руб. 10.05.2025.",
+            "factual_action_date": "2025-05-10",
+            "amount_minor_units": 5000000,
+            "currency": "RUB"
+          }
+        ],
+        "event_candidate": null,
+        "event_candidates": [
+          {
+            "event_id": "event-rt-005-a",
+            "case_id": "case-rt-005-a",
+            "event_type": "payment",
+            "status": "candidate",
+            "primary_date": "2025-05-10",
+            "primary_amount_minor_units": 5000000,
+            "primary_currency": "RUB",
+            "identity_key": "v1|case-rt-005-a|payment|2025-05-10|actor:side-a|amount:5000000rub",
+            "mention_ids": ["mention-rt-005-a"],
+            "fact_ids": ["fact-rt-005-a"],
+            "span_ids": ["span-rt-005-a"]
+          },
+          {
+            "event_id": "event-rt-005-b",
+            "case_id": "case-rt-005-b",
+            "event_type": "payment",
+            "status": "candidate",
+            "primary_date": "2025-05-10",
+            "primary_amount_minor_units": 5000000,
+            "primary_currency": "RUB",
+            "identity_key": "v1|case-rt-005-b|payment|2025-05-10|actor:side-a|amount:5000000rub",
+            "mention_ids": ["mention-rt-005-b"],
+            "fact_ids": ["fact-rt-005-b"],
+            "span_ids": ["span-rt-005-b"]
+          }
+        ],
+        "decision": "NO_MERGE",
+        "blockers": ["CROSS_CASE"],
+        "review_required": false,
+        "deterministic": true
+      }
+    },
+    {
+      "id": "merge_split_review_candidate",
+      "description": "Два похожих платежа без суммы и с неоднозначным контрагентом не auto-merge: кандидат на merge/split review.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-006-a",
+          "case_id": "case-rt-006",
+          "fact_type": "payment",
+          "statement": "Сторона А перечислила платёж Стороне Б 20.06.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-06-20",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": "span-rt-006-a"
+        },
+        {
+          "fact_id": "fact-rt-006-b",
+          "case_id": "case-rt-006",
+          "fact_type": "payment",
+          "statement": "Сторона А перечислила платёж Стороне В 20.06.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона В",
+          "factual_action_date": "2025-06-20",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": "span-rt-006-b"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-006-a",
+          "case_id": "case-rt-006",
+          "document_id": "doc-rt-006-1",
+          "source_ref": "case-rt-006/doc-rt-006-1/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 52,
+          "quote_text": "Сторона А перечислила платёж Стороне Б 20.06.2025.",
+          "status": "available"
+        },
+        {
+          "span_id": "span-rt-006-b",
+          "case_id": "case-rt-006",
+          "document_id": "doc-rt-006-2",
+          "source_ref": "case-rt-006/doc-rt-006-2/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 52,
+          "quote_text": "Сторона А перечислила платёж Стороне В 20.06.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-006-a",
+            "fact_id": "fact-rt-006-a",
+            "case_id": "case-rt-006",
+            "event_type": "payment",
+            "span_id": "span-rt-006-a",
+            "document_id": "doc-rt-006-1",
+            "quote_text": "Сторона А перечислила платёж Стороне Б 20.06.2025.",
+            "factual_action_date": "2025-06-20",
+            "amount_minor_units": null,
+            "currency": null
+          },
+          {
+            "mention_id": "mention-rt-006-b",
+            "fact_id": "fact-rt-006-b",
+            "case_id": "case-rt-006",
+            "event_type": "payment",
+            "span_id": "span-rt-006-b",
+            "document_id": "doc-rt-006-2",
+            "quote_text": "Сторона А перечислила платёж Стороне В 20.06.2025.",
+            "factual_action_date": "2025-06-20",
+            "amount_minor_units": null,
+            "currency": null
+          }
+        ],
+        "event_candidate": null,
+        "event_candidates": [
+          {
+            "event_id": "event-rt-006-a",
+            "case_id": "case-rt-006",
+            "event_type": "payment",
+            "status": "needs_review",
+            "primary_date": "2025-06-20",
+            "primary_amount_minor_units": null,
+            "primary_currency": null,
+            "identity_key": "v1|case-rt-006|payment|2025-06-20|actor:side-a|amount:none",
+            "mention_ids": ["mention-rt-006-a"],
+            "fact_ids": ["fact-rt-006-a"],
+            "span_ids": ["span-rt-006-a"]
+          },
+          {
+            "event_id": "event-rt-006-b",
+            "case_id": "case-rt-006",
+            "event_type": "payment",
+            "status": "needs_review",
+            "primary_date": "2025-06-20",
+            "primary_amount_minor_units": null,
+            "primary_currency": null,
+            "identity_key": "v1|case-rt-006|payment|2025-06-20|actor:side-a|amount:none",
+            "mention_ids": ["mention-rt-006-b"],
+            "fact_ids": ["fact-rt-006-b"],
+            "span_ids": ["span-rt-006-b"]
+          }
+        ],
+        "decision": "REVIEW",
+        "blockers": ["MISSING_AMOUNT", "AMBIGUOUS_COUNTERPARTY"],
+        "review_required": true,
+        "deterministic": true,
+        "merge_split_candidate": true
+      }
+    },
+    {
+      "id": "deterministic_repeat_run",
+      "description": "Одинаковый вход (fact+span) даёт одинаковые mention/event candidate/decision при повторном прогоне.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-007",
+          "case_id": "case-rt-007",
+          "fact_type": "hearing",
+          "statement": "Судебное заседание назначено на 10.07.2025.",
+          "actor_text": "Суд",
+          "counterparty_text": null,
+          "factual_action_date": "2025-07-10",
+          "amount_minor_units": null,
+          "currency": null,
+          "span_id": "span-rt-007"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-007",
+          "case_id": "case-rt-007",
+          "document_id": "doc-rt-007",
+          "source_ref": "case-rt-007/doc-rt-007/p1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 43,
+          "quote_text": "Судебное заседание назначено на 10.07.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-007",
+            "fact_id": "fact-rt-007",
+            "case_id": "case-rt-007",
+            "event_type": "hearing",
+            "span_id": "span-rt-007",
+            "document_id": "doc-rt-007",
+            "quote_text": "Судебное заседание назначено на 10.07.2025.",
+            "factual_action_date": "2025-07-10",
+            "amount_minor_units": null,
+            "currency": null
+          }
+        ],
+        "event_candidate": {
+          "event_id": "event-rt-007",
+          "case_id": "case-rt-007",
+          "event_type": "hearing",
+          "status": "candidate",
+          "primary_date": "2025-07-10",
+          "primary_amount_minor_units": null,
+          "primary_currency": null,
+          "identity_key": "v1|case-rt-007|hearing|2025-07-10|actor:court|amount:none",
+          "mention_ids": ["mention-rt-007"],
+          "fact_ids": ["fact-rt-007"],
+          "span_ids": ["span-rt-007"]
+        },
+        "decision": "CREATE_CANDIDATE",
+        "blockers": [],
+        "review_required": false,
+        "deterministic": true,
+        "repeat_runs": 2
+      }
+    },
+    {
+      "id": "two_facts_same_span_aggregate_to_one_event",
+      "description": "Два совместимых факта из одного span агрегируются в один event candidate без изобретения ID.",
+      "facts": [
+        {
+          "fact_id": "fact-rt-008-a",
+          "case_id": "case-rt-008",
+          "fact_type": "payment",
+          "statement": "Сторона А передала Стороне Б 30000 руб. 01.08.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-08-01",
+          "amount_minor_units": 3000000,
+          "currency": "RUB",
+          "span_id": "span-rt-008"
+        },
+        {
+          "fact_id": "fact-rt-008-b",
+          "case_id": "case-rt-008",
+          "fact_type": "payment",
+          "statement": "Сторона А передала Стороне Б 30000 руб. 01.08.2025.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-08-01",
+          "amount_minor_units": 3000000,
+          "currency": "RUB",
+          "span_id": "span-rt-008"
+        }
+      ],
+      "spans": [
+        {
+          "span_id": "span-rt-008",
+          "case_id": "case-rt-008",
+          "document_id": "doc-rt-008",
+          "source_ref": "case-rt-008/doc-rt-008/p1",
+          "page_number": 1,
+          "char_start": 5,
+          "char_end": 57,
+          "quote_text": "Сторона А передала Стороне Б 30000 руб. 01.08.2025.",
+          "status": "available"
+        }
+      ],
+      "expected": {
+        "mentions": [
+          {
+            "mention_id": "mention-rt-008-a",
+            "fact_id": "fact-rt-008-a",
+            "case_id": "case-rt-008",
+            "event_type": "payment",
+            "span_id": "span-rt-008",
+            "document_id": "doc-rt-008",
+            "quote_text": "Сторона А передала Стороне Б 30000 руб. 01.08.2025.",
+            "factual_action_date": "2025-08-01",
+            "amount_minor_units": 3000000,
+            "currency": "RUB"
+          },
+          {
+            "mention_id": "mention-rt-008-b",
+            "fact_id": "fact-rt-008-b",
+            "case_id": "case-rt-008",
+            "event_type": "payment",
+            "span_id": "span-rt-008",
+            "document_id": "doc-rt-008",
+            "quote_text": "Сторона А передала Стороне Б 30000 руб. 01.08.2025.",
+            "factual_action_date": "2025-08-01",
+            "amount_minor_units": 3000000,
+            "currency": "RUB"
+          }
+        ],
+        "event_candidate": {
+          "event_id": "event-rt-008",
+          "case_id": "case-rt-008",
+          "event_type": "payment",
+          "status": "candidate",
+          "primary_date": "2025-08-01",
+          "primary_amount_minor_units": 3000000,
+          "primary_currency": "RUB",
+          "identity_key": "v1|case-rt-008|payment|2025-08-01|actor:side-a|amount:3000000rub",
+          "mention_ids": ["mention-rt-008-a", "mention-rt-008-b"],
+          "fact_ids": ["fact-rt-008-a", "fact-rt-008-b"],
+          "span_ids": ["span-rt-008"]
+        },
+        "decision": "AUTO_MERGE",
+        "blockers": [],
+        "review_required": false,
+        "deterministic": true
+      }
+    }
+  ]
+}

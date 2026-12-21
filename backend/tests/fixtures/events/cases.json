@@ -1,0 +1,438 @@
+{
+  "description": "PII-safe кейсы для проверки правил идентичности событий (Event Registry). Модель: mention != event; подтверждённое событие требует provenance; cross-case merge запрещён.",
+  "identity_version": "v1",
+  "normalization_version": "norm_v1",
+  "cases": [
+    {
+      "id": "exact_identity_same_event",
+      "description": "Два упоминания одного дела с совпадающими типом, датой действия, актором, суммой и источником -> один event, AUTO_MERGE.",
+      "mentions": [
+        {
+          "mention_id": "m-201-001",
+          "case_id": "case-201",
+          "event_type": "payment",
+          "mention_text": "Сторона А перечислила Стороне Б 100000 руб. 10.01.2025.",
+          "quote_text": "перечислила Стороне Б 100000 руб. 10.01.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-01-10",
+          "document_date": "2025-01-12",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-201-001",
+          "document_id": "doc-201-1",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 55
+        },
+        {
+          "mention_id": "m-201-002",
+          "case_id": "case-201",
+          "event_type": "payment",
+          "mention_text": "10.01.2025 Сторона А перечислила Стороне Б 100000 руб. по договору.",
+          "quote_text": "Сторона А перечислила Стороне Б 100000 руб.",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-01-10",
+          "document_date": "2025-01-15",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-201-002",
+          "document_id": "doc-201-2",
+          "page_number": 2,
+          "char_start": 11,
+          "char_end": 55
+        }
+      ],
+      "expected": {
+        "decision": "AUTO_MERGE",
+        "blockers": [],
+        "identity_key": "v1|case-201|payment|2025-01-10|actor:side-a|amount:10000000rub",
+        "deterministic": true,
+        "same_event": true,
+        "resulting_event_status": "candidate",
+        "event_count": 1,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "date_conflict_different_factual_dates",
+      "description": "Совпадают тип/актор/сумма, но фактические даты действия отличаются за пределами допуска -> NO_MERGE.",
+      "mentions": [
+        {
+          "mention_id": "m-202-001",
+          "case_id": "case-202",
+          "event_type": "delivery",
+          "mention_text": "Товар передан Стороне Б 05.02.2025.",
+          "quote_text": "Товар передан Стороне Б 05.02.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-02-05",
+          "document_date": "2025-02-05",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-202-001",
+          "document_id": "doc-202-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 36
+        },
+        {
+          "mention_id": "m-202-002",
+          "case_id": "case-202",
+          "event_type": "delivery",
+          "mention_text": "Товар передан Стороне Б 20.02.2025.",
+          "quote_text": "Товар передан Стороне Б 20.02.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-02-20",
+          "document_date": "2025-02-20",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-202-002",
+          "document_id": "doc-202-2",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 36
+        }
+      ],
+      "expected": {
+        "decision": "NO_MERGE",
+        "blockers": [
+          "DATE_CONFLICT"
+        ],
+        "identity_key": null,
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": null,
+        "event_count": 2,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "amount_conflict_same_payment",
+      "description": "Один и тот же платёж по типу/дате/актору, но сумма различается -> конфликт, не merge.",
+      "mentions": [
+        {
+          "mention_id": "m-203-001",
+          "case_id": "case-203",
+          "event_type": "payment",
+          "mention_text": "Сторона А оплатила 100000 руб. 01.03.2025.",
+          "quote_text": "оплатила 100000 руб. 01.03.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-03-01",
+          "document_date": "2025-03-01",
+          "amount_minor_units": 10000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-203-001",
+          "document_id": "doc-203-1",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 41
+        },
+        {
+          "mention_id": "m-203-002",
+          "case_id": "case-203",
+          "event_type": "payment",
+          "mention_text": "Сторона А оплатила 120000 руб. 01.03.2025.",
+          "quote_text": "оплатила 120000 руб. 01.03.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-03-01",
+          "document_date": "2025-03-02",
+          "amount_minor_units": 12000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-203-002",
+          "document_id": "doc-203-2",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 41
+        }
+      ],
+      "expected": {
+        "decision": "NO_MERGE",
+        "blockers": [
+          "AMOUNT_CONFLICT"
+        ],
+        "identity_key": null,
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": null,
+        "event_count": 2,
+        "requires_review": true
+      }
+    },
+    {
+      "id": "actor_conflict_same_date_amount",
+      "description": "Совпадают тип/дата/сумма, но актор разный -> не один и тот же плательщик, merge запрещён.",
+      "mentions": [
+        {
+          "mention_id": "m-204-001",
+          "case_id": "case-204",
+          "event_type": "payment",
+          "mention_text": "Сторона А перечислила 50000 руб. 10.04.2025.",
+          "quote_text": "Сторона А перечислила 50000 руб. 10.04.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона В",
+          "factual_action_date": "2025-04-10",
+          "document_date": "2025-04-10",
+          "amount_minor_units": 5000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-204-001",
+          "document_id": "doc-204-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 44
+        },
+        {
+          "mention_id": "m-204-002",
+          "case_id": "case-204",
+          "event_type": "payment",
+          "mention_text": "Сторона Б перечислила 50000 руб. 10.04.2025.",
+          "quote_text": "Сторона Б перечислила 50000 руб. 10.04.2025",
+          "actor_text": "Сторона Б",
+          "counterparty_text": "Сторона В",
+          "factual_action_date": "2025-04-10",
+          "document_date": "2025-04-10",
+          "amount_minor_units": 5000000,
+          "currency": "RUB",
+          "evidence_span_id": "span-204-002",
+          "document_id": "doc-204-1",
+          "page_number": 2,
+          "char_start": 0,
+          "char_end": 44
+        }
+      ],
+      "expected": {
+        "decision": "NO_MERGE",
+        "blockers": [
+          "ACTOR_CONFLICT"
+        ],
+        "identity_key": null,
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": null,
+        "event_count": 2,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "missing_evidence_span_blocks_confirmation",
+      "description": "Упоминание без evidence_span_id/provenance не может быть подтверждено как event; требуется review.",
+      "mentions": [
+        {
+          "mention_id": "m-205-001",
+          "case_id": "case-205",
+          "event_type": "contract_signed",
+          "mention_text": "Договор подписан 15.05.2025.",
+          "quote_text": "Договор подписан 15.05.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-05-15",
+          "document_date": null,
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": null,
+          "document_id": "doc-205-1",
+          "page_number": null,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "expected": {
+        "decision": "REVIEW",
+        "blockers": [
+          "MISSING_EVIDENCE_SPAN"
+        ],
+        "identity_key": "v1|case-205|contract_signed|2025-05-15|actor:side-a|amount:none",
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": "needs_review",
+        "event_count": 1,
+        "requires_review": true
+      }
+    },
+    {
+      "id": "cross_case_same_details_must_not_merge",
+      "description": "Идентичные детали, но разные case_id -> merge запрещён (cross-case).",
+      "mentions": [
+        {
+          "mention_id": "m-206-001",
+          "case_id": "case-206",
+          "event_type": "payment",
+          "mention_text": "Сторона А оплатила 75000 руб. 01.06.2025.",
+          "quote_text": "Сторона А оплатила 75000 руб. 01.06.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-06-01",
+          "document_date": "2025-06-01",
+          "amount_minor_units": 7500000,
+          "currency": "RUB",
+          "evidence_span_id": "span-206-001",
+          "document_id": "doc-206-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 41
+        },
+        {
+          "mention_id": "m-207-001",
+          "case_id": "case-207",
+          "event_type": "payment",
+          "mention_text": "Сторона А оплатила 75000 руб. 01.06.2025.",
+          "quote_text": "Сторона А оплатила 75000 руб. 01.06.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-06-01",
+          "document_date": "2025-06-01",
+          "amount_minor_units": 7500000,
+          "currency": "RUB",
+          "evidence_span_id": "span-207-001",
+          "document_id": "doc-207-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 41
+        }
+      ],
+      "expected": {
+        "decision": "NO_MERGE",
+        "blockers": [
+          "CROSS_CASE"
+        ],
+        "identity_key": null,
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": null,
+        "event_count": 2,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "mention_vs_event_aggregation",
+      "description": "Три mention из разных документов об одном событии агрегируются в один event; mention записи сохраняются отдельно.",
+      "mentions": [
+        {
+          "mention_id": "m-208-001",
+          "case_id": "case-208",
+          "event_type": "hearing",
+          "mention_text": "Судебное заседание назначено на 10.07.2025.",
+          "quote_text": "Судебное заседание назначено на 10.07.2025",
+          "actor_text": "Суд",
+          "counterparty_text": null,
+          "factual_action_date": "2025-07-10",
+          "document_date": "2025-07-01",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-208-001",
+          "document_id": "doc-208-1",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 43
+        },
+        {
+          "mention_id": "m-208-002",
+          "case_id": "case-208",
+          "event_type": "hearing",
+          "mention_text": "Заседание суда состоится 10.07.2025.",
+          "quote_text": "Заседание суда состоится 10.07.2025",
+          "actor_text": "Суд",
+          "counterparty_text": null,
+          "factual_action_date": "2025-07-10",
+          "document_date": "2025-07-02",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-208-002",
+          "document_id": "doc-208-2",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 36
+        },
+        {
+          "mention_id": "m-208-003",
+          "case_id": "case-208",
+          "event_type": "hearing",
+          "mention_text": "Дата заседания: 10.07.2025.",
+          "quote_text": "Дата заседания: 10.07.2025",
+          "actor_text": "Суд",
+          "counterparty_text": null,
+          "factual_action_date": "2025-07-10",
+          "document_date": "2025-07-03",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-208-003",
+          "document_id": "doc-208-3",
+          "page_number": 1,
+          "char_start": 0,
+          "char_end": 27
+        }
+      ],
+      "expected": {
+        "decision": "AUTO_MERGE",
+        "blockers": [],
+        "identity_key": "v1|case-208|hearing|2025-07-10|actor:court|amount:none",
+        "deterministic": true,
+        "same_event": true,
+        "resulting_event_status": "candidate",
+        "event_count": 1,
+        "mention_count": 3,
+        "requires_review": false
+      }
+    },
+    {
+      "id": "merge_split_candidate_needs_review",
+      "description": "Похожие платежи в один день и с тем же актором, но без суммы и с разными контрагентами -> кандидат merge/split, нужен ручной review.",
+      "mentions": [
+        {
+          "mention_id": "m-209-001",
+          "case_id": "case-209",
+          "event_type": "payment",
+          "mention_text": "Сторона А произвела платёж Стороне Б 20.08.2025.",
+          "quote_text": "произвела платёж Стороне Б 20.08.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона Б",
+          "factual_action_date": "2025-08-20",
+          "document_date": "2025-08-20",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-209-001",
+          "document_id": "doc-209-1",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 47
+        },
+        {
+          "mention_id": "m-209-002",
+          "case_id": "case-209",
+          "event_type": "payment",
+          "mention_text": "Сторона А произвела платёж Стороне В 20.08.2025.",
+          "quote_text": "произвела платёж Стороне В 20.08.2025",
+          "actor_text": "Сторона А",
+          "counterparty_text": "Сторона В",
+          "factual_action_date": "2025-08-20",
+          "document_date": "2025-08-21",
+          "amount_minor_units": null,
+          "currency": null,
+          "evidence_span_id": "span-209-002",
+          "document_id": "doc-209-2",
+          "page_number": 1,
+          "char_start": 10,
+          "char_end": 47
+        }
+      ],
+      "expected": {
+        "decision": "REVIEW",
+        "blockers": [
+          "MISSING_AMOUNT",
+          "AMBIGUOUS_COUNTERPARTY"
+        ],
+        "identity_key": "v1|case-209|payment|2025-08-20|actor:side-a|amount:none",
+        "deterministic": true,
+        "same_event": false,
+        "resulting_event_status": "needs_review",
+        "event_count": 2,
+        "requires_review": true,
+        "merge_split_candidate": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "harness_id": "vikhr7b_lora",
+  "status": "requires_adapter",
+  "blocked_reason": "lora_adapter_repo_and_revision_not_provided",
+  "model": {
+    "model_id": "Vikhrmodels/Vikhr-7B-instruct_0.2",
+    "revision": "UNPINNED",
+    "tokenizer_id": "Vikhrmodels/Vikhr-7B-instruct_0.2",
+    "adapter_id": "UNRESOLVED_LORA_ADAPTER",
+    "quantization": null,
+    "backend": "ollama"
+  },
+  "runtime": {
+    "backend": "ollama",
+    "max_context_tokens": null,
+    "max_output_tokens": null,
+    "timeout_seconds": null
+  },
+  "harness": {
+    "version": "0.1.0",
+    "capability_library_version": "0.1.0",
+    "state_schema_version": 1,
+    "flags": {
+      "require_provenance": true,
+      "require_human_approval": true,
+      "allow_external_llm": false
+    }
+  },
+  "budgets": {},
+  "metadata": {
+    "family": "vikhr",
+    "target": "russian_lora",
+    "requires_adapter": true,
+    "must_not_share_identity_with": "vikhr7b_base",
+    "measurement_required": [
+      "adapter_repo",
+      "adapter_revision",
+      "adapter_id",
+      "pinned_base_revision",
+      "chat_template",
+      "measured_context_budget"
+    ],
+    "runnable": false
+  }
+}

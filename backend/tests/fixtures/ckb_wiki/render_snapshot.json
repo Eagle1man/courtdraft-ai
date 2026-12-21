@@ -1,0 +1,7 @@
+{
+  "case_id": "00000000-0000-0000-0000-000000000001",
+  "build_id": "00000000-0000-0000-0000-0000000000b1",
+  "wiki_version_id": "00000000-0000-0000-0000-0000000000v1",
+  "input_snapshot_hash": "inputhash123",
+  "note": "Fixture documents the deterministic CKB wiki render contract (IDs only, no raw quotes)."
+}

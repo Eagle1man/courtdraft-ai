@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .title { font: 700 30px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 16px Arial, sans-serif; fill: #64748b; }
+      .nt { font: 600 15px Arial, sans-serif; fill: #0f172a; }
+      .ns { font: 12px Arial, sans-serif; fill: #64748b; }
+      .lbl { font: 11px Arial, sans-serif; fill: #475569; }
+      .lblRed { font: 11px Arial, sans-serif; fill: #dc2626; }
+      .grp { font: 600 13px Arial, sans-serif; fill: #94a3b8; letter-spacing: 1px; }
+      .node { fill: #ffffff; stroke: #dbe2ea; stroke-width: 1.5; }
+      .edge { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
+      .edgeRed { fill: none; stroke: #dc2626; stroke-width: 2; marker-end: url(#arrowRed); }
+      .edgeDash { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#f8fafc"/>
+  <text x="56" y="58" class="title">CourtDraft AI — схема работы</text>
+  <text x="56" y="86" class="subtitle">Система готовит проект. Решение принимает человек.</text>
+
+  <circle cx="1150" cy="50" r="6" fill="#16a34a"/><text x="1164" y="55" class="lbl">старт / финал</text>
+  <circle cx="1300" cy="50" r="6" fill="#dc2626"/><text x="1314" y="55" class="lbl">STOP-гейт</text>
+  <circle cx="1430" cy="50" r="6" fill="#f59e0b"/><text x="1444" y="55" class="lbl">пауза человека</text>
+
+  <path d="M 1120 520 L 140 520 L 140 226" class="edgeDash"/>
+  <text x="600" y="540" text-anchor="middle" class="lbl">Запрос на запуск</text>
+
+  <!-- Верхний ряд -->
+  <rect x="50" y="150" width="180" height="76" rx="12" class="node"/><rect x="50" y="150" width="6" height="76" rx="3" fill="#16a34a"/>
+  <text x="66" y="182" class="nt">Старт</text><text x="66" y="204" class="ns">дело + документы</text>
+
+  <rect x="290" y="150" width="180" height="76" rx="12" class="node"/><rect x="290" y="150" width="6" height="76" rx="3" fill="#2563eb"/>
+  <text x="306" y="182" class="nt">Профиль</text><text x="306" y="204" class="ns">civil 8084 / criminal 8085</text>
+
+  <rect x="530" y="150" width="180" height="76" rx="12" class="node"/><rect x="530" y="150" width="6" height="76" rx="3" fill="#2563eb"/>
+  <text x="546" y="182" class="nt">Приём</text><text x="546" y="204" class="ns">PDF / DOCX / ODT / TXT</text>
+
+  <polygon points="825,146 910,188 825,230 740,188" fill="#fff1f2" stroke="#fca5a5" stroke-width="2"/>
+  <text x="825" y="184" text-anchor="middle" class="nt">Контракт</text>
+  <text x="825" y="202" text-anchor="middle" class="ns">ответа</text>
+
+  <rect x="755" y="296" width="140" height="60" rx="10" class="node"/><rect x="755" y="296" width="5" height="60" rx="2" fill="#dc2626"/>
+  <text x="770" y="323" class="nt">Abstain</text><text x="770" y="341" class="ns">ТРЕБУЕТ ПРОВЕРКИ</text>
+
+  <rect x="960" y="150" width="180" height="76" rx="12" class="node"/><rect x="960" y="150" width="6" height="76" rx="3" fill="#0d9488"/>
+  <text x="976" y="182" class="nt">Поиск RAG</text><text x="976" y="204" class="ns">bge-m3 + BM25 + RRF</text>
+
+  <rect x="1200" y="150" width="180" height="76" rx="12" class="node"/><rect x="1200" y="150" width="6" height="76" rx="3" fill="#0d9488"/>
+  <text x="1216" y="182" class="nt">Аналитик</text><text x="1216" y="204" class="ns">только проверенные факты</text>
+
+  <path d="M 230 188 L 290 188" class="edge"/>
+  <path d="M 470 188 L 530 188" class="edge"/>
+  <path d="M 710 188 L 740 188" class="edge"/>
+  <path d="M 910 188 L 960 188" class="edge"/>
+  <path d="M 1140 188 L 1200 188" class="edge"/>
+  <path d="M 825 230 L 825 296" class="edgeRed"/>
+
+  <text x="260" y="140" text-anchor="middle" class="lbl">Дело и документы</text>
+  <text x="500" y="140" text-anchor="middle" class="lbl">Выбранный профиль</text>
+  <text x="700" y="140" text-anchor="middle" class="lbl">Проверяемые факты</text>
+  <text x="935" y="140" text-anchor="middle" class="lbl">Факты прошли проверку</text>
+  <text x="1170" y="140" text-anchor="middle" class="lbl">Найденные нормы</text>
+  <text x="838" y="272" class="lblRed">Нет цитаты — стоп</text>
+
+  <rect x="50" y="280" width="250" height="54" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="64" y="302" class="nt">Бюджет Supervisor</text>
+  <text x="64" y="321" class="ns">≤ 24 шагов · ≤ 24k токенов · fix ≤ 2</text>
+  <path d="M 300 307 L 550 410" class="edgeDash"/>
+  <text x="420" y="350" class="lbl">лимиты</text>
+
+  <!-- Второй ряд (змейкой справа налево) -->
+  <rect x="1200" y="410" width="180" height="76" rx="12" class="node"/><rect x="1200" y="410" width="6" height="76" rx="3" fill="#2563eb"/>
+  <text x="1216" y="442" class="nt">Драфтер</text><text x="1216" y="464" class="ns">правила + LLM · решение / иск</text>
+
+  <polygon points="1050,406 1125,448 1050,490 975,448" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+  <text x="1050" y="444" text-anchor="middle" class="nt">HITL?</text>
+  <text x="1050" y="462" text-anchor="middle" class="ns">включён</text>
+
+  <rect x="750" y="410" width="180" height="76" rx="12" class="node"/><rect x="750" y="410" width="6" height="76" rx="3" fill="#f59e0b"/>
+  <text x="766" y="442" class="nt">Ожидание судьи</text><text x="766" y="464" class="ns">подтвердить / отклонить</text>
+
+  <rect x="550" y="410" width="180" height="76" rx="12" class="node"/><rect x="550" y="410" width="5" height="76" rx="2" fill="#7c3aed"/>
+  <text x="566" y="442" class="nt">Проверка</text><text x="566" y="464" class="ns">цитаты + логика</text>
+
+  <rect x="310" y="410" width="180" height="76" rx="12" class="node"/><rect x="310" y="410" width="6" height="76" rx="3" fill="#16a34a"/>
+  <text x="326" y="442" class="nt">Финал</text><text x="326" y="464" class="ns">БД + трасса</text>
+
+  <rect x="70" y="410" width="180" height="76" rx="12" class="node"/><rect x="70" y="410" width="6" height="76" rx="3" fill="#16a34a"/>
+  <text x="86" y="442" class="nt">Экспорт</text><text x="86" y="464" class="ns">DOCX / интерфейс</text>
+
+  <rect x="70" y="640" width="180" height="70" rx="12" class="node"/><rect x="70" y="640" width="6" height="70" rx="3" fill="#16a34a"/>
+  <text x="86" y="671" class="nt">Решение человека</text><text x="86" y="691" class="ns">финальный акт</text>
+
+  <path d="M 1290 226 L 1290 410" class="edge"/>
+  <path d="M 1200 448 L 1125 448" class="edge"/>
+  <path d="M 975 448 L 930 448" class="edge"/>
+  <path d="M 750 448 L 730 448" class="edge"/>
+  <path d="M 550 448 L 490 448" class="edge"/>
+  <path d="M 310 448 L 250 448" class="edge"/>
+  <path d="M 160 486 L 160 640" class="edge"/>
+
+  <text x="1302" y="320" class="lbl">Факты и замечания</text>
+  <text x="1165" y="400" text-anchor="middle" class="lbl">Готовый проект</text>
+  <text x="950" y="400" text-anchor="middle" class="lbl">Нужно подтверждение</text>
+  <text x="740" y="500" text-anchor="middle" class="lbl">Подтверждено</text>
+  <text x="520" y="500" text-anchor="middle" class="lbl">Проверка завершена</text>
+  <text x="280" y="500" text-anchor="middle" class="lbl">Проект сохранён</text>
+  <text x="175" y="570" text-anchor="middle" class="lbl">Документ на проверку</text>
+
+  <path d="M 1050 406 L 1050 380 L 640 380 L 640 410" class="edgeDash"/>
+  <text x="850" y="374" text-anchor="middle" class="lbl">Без подтверждения</text>
+
+  <path d="M 640 486 L 640 560 L 1290 560 L 1290 486" class="edgeDash"/>
+  <text x="965" y="578" text-anchor="middle" class="lbl">Доработка ≤ 2 раз</text>
+
+  <path d="M 1050 490 C 990 530 880 430 860 356" class="edgeRed" stroke-dasharray="6 5"/>
+  <text x="720" y="540" class="lblRed">Отказ судьи</text>
+
+  <!-- Хранилища -->
+  <rect x="560" y="620" width="520" height="180" rx="14" fill="none" stroke="#cbd5e1" stroke-dasharray="8 6"/>
+  <text x="580" y="646" class="grp">ХРАНИЛИЩА</text>
+  <rect x="590" y="666" width="145" height="62" rx="10" class="node"/><rect x="590" y="666" width="5" height="62" rx="2" fill="#0d9488"/>
+  <text x="604" y="693" class="nt">Qdrant</text><text x="604" y="711" class="ns">3663 фрагмента</text>
+  <rect x="748" y="666" width="145" height="62" rx="10" class="node"/><rect x="748" y="666" width="5" height="62" rx="2" fill="#16a34a"/>
+  <text x="762" y="693" class="nt">SQLite</text><text x="762" y="711" class="ns">дела + версии</text>
+  <rect x="906" y="666" width="155" height="62" rx="10" class="node"/><rect x="906" y="666" width="5" height="62" rx="2" fill="#7c3aed"/>
+  <text x="920" y="693" class="nt">Аудит</text><text x="920" y="711" class="ns">append-only JSONL</text>
+
+  <path d="M 1050 200 C 1080 260 1020 560 900 666" class="edgeDash"/>
+  <path d="M 400 486 C 430 560 560 640 590 666" class="edgeDash"/>
+  <path d="M 1000 470 C 950 560 820 640 768 666" class="edgeDash"/>
+  <text x="1030" y="470" class="lbl">Поиск в индексе</text>
+  <text x="455" y="600" class="lbl">Запись в базу</text>
+  <text x="900" y="600" class="lbl">Запись в журнал</text>
+
+  <!-- API -->
+  <rect x="1120" y="505" width="430" height="100" rx="14" fill="none" stroke="#cbd5e1" stroke-dasharray="8 6"/>
+  <text x="1140" y="529" class="grp">API-СЛОЙ</text>
+  <rect x="1140" y="540" width="125" height="48" rx="10" class="node"/><rect x="1140" y="540" width="5" height="48" rx="2" fill="#2563eb"/>
+  <text x="1152" y="562" class="nt">JWT / роли</text><text x="1152" y="579" class="ns">admin lawyer viewer</text>
+  <rect x="1280" y="540" width="125" height="48" rx="10" class="node"/><rect x="1280" y="540" width="5" height="48" rx="2" fill="#2563eb"/>
+  <text x="1292" y="562" class="nt">Лимит</text><text x="1292" y="579" class="ns">429 · CORS</text>
+  <rect x="1420" y="540" width="115" height="48" rx="10" class="node"/><rect x="1420" y="540" width="5" height="48" rx="2" fill="#2563eb"/>
+  <text x="1432" y="562" class="nt">REST</text><text x="1432" y="579" class="ns">/api/*</text>
+
+  <path d="M 1120 560 C 1050 600 980 640 906 666" class="edgeDash"/>
+  <text x="1000" y="628" class="lbl">Действия API</text>
+
+  <!-- Кандидаты -->
+  <rect x="1120" y="620" width="430" height="180" rx="14" fill="none" stroke="#cbd5e1" stroke-dasharray="8 6"/>
+  <text x="1140" y="646" class="grp">ВЫКЛЮЧЕНО / КАНДИДАТЫ</text>
+  <rect x="1140" y="666" width="125" height="62" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="1152" y="693" class="nt" fill="#64748b">Rerank OFF</text><text x="1152" y="711" class="ns">p95 90 с</text>
+  <rect x="1278" y="666" width="125" height="62" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="1290" y="693" class="nt" fill="#64748b">Docling</text><text x="1290" y="711" class="ns">опция для PDF</text>
+  <rect x="1416" y="666" width="120" height="62" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <text x="1428" y="693" class="nt" fill="#64748b">FRIDA V2</text><text x="1428" y="711" class="ns">исследование</text>
+
+  <text x="56" y="858" class="subtitle">Гейты: контракт ответа · HITL · проверка · экспорт. Rerank, Docling и FRIDA в прод не включены.</text>
+</svg>

@@ -1,0 +1,494 @@
+{
+  "id": "criminal_appeal",
+  "name": "Апелляционная жалоба / представление (проект)",
+  "domain": "criminal",
+  "stage": "appeal",
+  "stage_label": "Апелляционное обжалование судебного решения по уголовному делу",
+  "document_type": "appeal",
+  "description": "Шаблон проекта апелляционной жалобы или представления на судебное решение по уголовному делу. Только форма; доводы и основания заполняются по материалам дела.",
+  "legal_basis": "УПК РФ (статьи из norm_basis — характеристики обжалуемого приговора); процедурные нормы апелляции — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ (номер статьи не подтверждён в реестре проекта)",
+  "language": "ru",
+  "notes": "Шаблон задаёт форму проекта, а не готовый процессуальный документ и не юридическое заключение. Не выдумывать факты, доказательства, нормы, судебную практику, даты, сроки, номера дел, ФИО, суммы. Нормы в norm_basis — только из реестра проекта (registry/upk.json) и относятся к обжалуемому приговору; процедурные статьи апелляционного порядка не подтверждены в реестре проекта, поэтому в тексте указывать «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ» вместо номера. Каждый довод должен иметь источник.",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "297",
+      "title": "Законность, обоснованность и справедливость приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "критерии законности, обоснованности, справедливости обжалуемого приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "302",
+      "title": "Виды приговоров",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "структура обжалуемого приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "304",
+      "title": "Вводная часть приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "проверка вводной части обжалуемого приговора"
+    },
+    {
+      "code": "УПК",
+      "article": "307",
+      "title": "Описательно-мотивировочная часть обвинительного приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "проверка мотивировочной части (если приговор оправдательный)"
+    },
+    {
+      "code": "УПК",
+      "article": "308",
+      "title": "Резолютивная часть обвинительного приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "проверка резолютивной части (если приговор обвинительный)"
+    },
+    {
+      "code": "УПК",
+      "article": "309",
+      "title": "Иные вопросы, подлежащие решению в резолютивной части приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "проверка резолютивной части (если приговор оправдательный)"
+    },
+    {
+      "code": "УПК",
+      "article": "310",
+      "title": "Провозглашение приговора",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "проверка решения о мере пресечения (при наличии)"
+    }
+  ],
+  "required_elements": [
+    "Суд апелляционной инстанции и заявитель (жалоба) / прокурор (представление), процессуальное положение.",
+    "Реквизиты обжалуемого судебного решения: суд, дата, номер дела, суть решения (только по материалам).",
+    "Обжалуемая часть решения (в целом / в части) — по подтверждённым данным.",
+    "Доводы несогласия с фактами, доказательствами или применением закона; каждый довод со ссылкой на источник.",
+    "Правовое обоснование: нормы из norm_basis допустимы; процедурные нормы апелляции — «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ», если номер не подтверждён в реестре проекта.",
+    "Просительная часть (конкретное процессуальное решение, которого просит заявитель) — без выдумывания.",
+    "Приложения и дата/подпись."
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "Суд апелляционной инстанции, заявитель, его статус, защитник/представитель, реквизиты дела.",
+      "required_fields": [
+        "appellate_court_name",
+        "case_number",
+        "appellant_name",
+        "appellant_status",
+        "defense_counsel",
+        "defense_counsel_address"
+      ],
+      "prompt_hint": "Указывай только подтверждённые реквизиты. Не выдумывай ФИО, адреса, номера.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "В <<APPELLATE_COURT_NAME>>\nОт: <<APPELLANT_NAME>>,\n<<APPELLANT_STATUS>>\nЗащитник (при наличии): <<DEFENSE_COUNSEL>>\nАдрес для уведомлений: <<DEFENSE_COUNSEL_ADDRESS>>\n\nПо уголовному делу № <<CASE_NUMBER>>"
+    },
+    {
+      "key": "challenged_decision",
+      "name": "Обжалуемое решение",
+      "purpose": "Какое решение обжалуется, кем вынесено, когда, в какой части.",
+      "required_fields": [
+        "challenged_decision",
+        "challenged_decision_date",
+        "challenged_court",
+        "challenged_part"
+      ],
+      "prompt_hint": "Укажи только то, что подтверждено материалами. Не угадывай дату/номер/резолютивку.",
+      "evidence_categories": [
+        "case_metadata",
+        "case_facts"
+      ],
+      "skeleton": "Обжалуемое решение: <<CHALLENGED_DECISION>>\nСуд, вынесший решение: <<CHALLENGED_COURT>>\nДата вынесения: <<CHALLENGED_DECISION_DATE>>\nОбжалуется: <<CHALLENGED_PART>>"
+    },
+    {
+      "key": "arguments",
+      "name": "Доводы жалобы / представления",
+      "purpose": "Фактические и правовые доводы несогласия, ссылки на материалы дела.",
+      "required_fields": [
+        "arguments",
+        "fact_sources",
+        "norm_refs"
+      ],
+      "prompt_hint": "Каждый довод привяжи к источнику. Не придумывай доказательства и нормы. Если процедурная норма апелляции не подтверждена в реестре проекта, пиши «процессуальная норма апелляционного обжалования — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ».",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "legal_position",
+        "unresolved"
+      ],
+      "skeleton": "1. Доводы (факты и несогласие с выводами суда):\n<<ARGUMENTS>>\n\n2. Источники фактов (документ, страница, абзац, цитата):\n<<FACT_SOURCES>>\n\n3. Правовое обоснование (только подтверждённые нормы):\n<<NORM_REFS>>"
+    },
+    {
+      "key": "petition",
+      "name": "Просительная часть",
+      "purpose": "Конкретное процессуальное решение, которого просит заявитель.",
+      "required_fields": [
+        "requested_relief"
+      ],
+      "prompt_hint": "Формулируй просьбу нейтрально и только в пределах подтверждённых доводов. Не добавляй не заявленных требований.",
+      "evidence_categories": [
+        "legal_position"
+      ],
+      "skeleton": "На основании изложенного, руководствуясь нормами УПК РФ (нормы из norm_basis; процедурные нормы апелляции — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ),\nПРОШУ:\n<<REQUESTED_RELIEF>>"
+    },
+    {
+      "key": "attachments",
+      "name": "Приложения",
+      "purpose": "Копии решения, доверенности/ордер, иные подтверждающие документы.",
+      "required_fields": [
+        "attachments"
+      ],
+      "prompt_hint": "Перечисляй только те приложения, которые подтверждены в материалах.",
+      "evidence_categories": [
+        "evidence"
+      ],
+      "skeleton": "Приложения:\n<<ATTACHMENTS>>"
+    },
+    {
+      "key": "signature",
+      "name": "Подпись и дата",
+      "purpose": "Дата подачи и подпись заявителя/представителя.",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Не подставляй вымышленные даты и подписи.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<DATE>>\n\n<<SIGNATORY>>\n__________________ (подпись)"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<APPELLATE_COURT_NAME>>",
+      "field": "appellate_court_name",
+      "description": "Суд апелляционной инстанции",
+      "required": true
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<APPELLANT_NAME>>",
+      "field": "appellant_name",
+      "description": "Заявитель (лицо, подающее жалобу/представление)",
+      "required": true
+    },
+    {
+      "key": "<<APPELLANT_STATUS>>",
+      "field": "appellant_status",
+      "description": "Процессуальный статус заявителя",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL>>",
+      "field": "defense_counsel",
+      "description": "Защитник/представитель (если есть)",
+      "required": false
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL_ADDRESS>>",
+      "field": "defense_counsel_address",
+      "description": "Адрес для уведомлений",
+      "required": false
+    },
+    {
+      "key": "<<CHALLENGED_DECISION>>",
+      "field": "challenged_decision",
+      "description": "Обжалуемое решение (вид, номер)",
+      "required": true
+    },
+    {
+      "key": "<<CHALLENGED_COURT>>",
+      "field": "challenged_court",
+      "description": "Суд, вынесший обжалуемое решение",
+      "required": true
+    },
+    {
+      "key": "<<CHALLENGED_DECISION_DATE>>",
+      "field": "challenged_decision_date",
+      "description": "Дата обжалуемого решения",
+      "required": true
+    },
+    {
+      "key": "<<CHALLENGED_PART>>",
+      "field": "challenged_part",
+      "description": "В какой части обжалуется решение",
+      "required": true
+    },
+    {
+      "key": "<<ARGUMENTS>>",
+      "field": "arguments",
+      "description": "Доводы несогласия с решением",
+      "required": true
+    },
+    {
+      "key": "<<FACT_SOURCES>>",
+      "field": "fact_sources",
+      "description": "Источники фактов: document_id, page, paragraph, quote",
+      "required": true
+    },
+    {
+      "key": "<<NORM_REFS>>",
+      "field": "norm_refs",
+      "description": "Нормативное обоснование (подтверждённые нормы)",
+      "required": true
+    },
+    {
+      "key": "<<REQUESTED_RELIEF>>",
+      "field": "requested_relief",
+      "description": "Просительная часть",
+      "required": true
+    },
+    {
+      "key": "<<ATTACHMENTS>>",
+      "field": "attachments",
+      "description": "Перечень приложений",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата подачи",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "Подпись заявителя/представителя",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "ЧТО НУЖНО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Подтвердить реквизиты обжалуемого решения (суд, дата, номер, резолютивка) по материалам дела.",
+      "Проверить, что заявитель имеет право подачи жалобы/представления и соблюдён срок/порядок — ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ (процедурные нормы апелляции не подтверждены в реестре проекта).",
+      "Проверить каждый довод на наличие источника (document_id, страница, абзац/цитата).",
+      "Не ссылаться на нормы и практику без подтверждения; неподтверждённые ссылки удалить или пометить.",
+      "Проверить просительную часть: она должна соответствовать доводам и полномочиям апелляционной инстанции (проверка специалиста).",
+      "Убедиться, что нет выдуманных ФИО, номеров дел, дат, сумм, сроков и фактов."
+    ]
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Поля шаблона criminal_appeal",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "appellate_court_name",
+      "case_number",
+      "appellant_name",
+      "appellant_status",
+      "challenged_decision",
+      "challenged_decision_date",
+      "challenged_court",
+      "challenged_part",
+      "arguments",
+      "fact_sources",
+      "norm_refs",
+      "requested_relief",
+      "attachments",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "appellate_court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "appellant_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "appellant_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defense_counsel": {
+        "type": "string"
+      },
+      "defense_counsel_address": {
+        "type": "string"
+      },
+      "challenged_decision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "challenged_court": {
+        "type": "string",
+        "minLength": 1
+      },
+      "challenged_decision_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "challenged_part": {
+        "type": "string",
+        "minLength": 1
+      },
+      "arguments": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "fact_sources": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document_id",
+            "quote"
+          ],
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "paragraph": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "norm_refs": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "article",
+            "title"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "УПК"
+              ]
+            },
+            "article": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "part": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "requested_relief": {
+        "type": "string",
+        "minLength": 1
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Пункты для блока «ЧТО НУЖНО ПРОВЕРИТЬ» в конце проекта.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-11",
+  "evidence_categories": {
+    "case_metadata": "Номер уголовного дела, суд, состав, дата, стадия",
+    "participants": "Стороны и их процессуальное положение",
+    "case_facts": "Факты по делу с источниками",
+    "evidence": "Доказательства и их оценка",
+    "legal_position": "Правовая позиция / основания / доводы",
+    "unresolved": "Пробелы и вопросы без ответа"
+  }
+}

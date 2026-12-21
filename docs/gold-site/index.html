@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gold-разметка для юриста</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CourtDraft AI</p>
+        <h1>Разметка Gold</h1>
+        <p class="subtitle">Статический тест для юриста. Данные остаются в вашем браузере.</p>
+      </div>
+      <div class="topbar-side">
+        <nav class="task-tabs" id="taskTabs" hidden>
+          <a id="tabFacts" href="?">Факты</a>
+          <a id="tabDefects" href="?" hidden>Дефекты</a>
+          <a id="tabLinking" href="?">Связи событий</a>
+        </nav>
+        <label class="case-picker" for="caseSelect" hidden>
+          <span>Дело</span>
+          <select id="caseSelect"></select>
+        </label>
+        <div class="topbar-meta" id="topbarMeta" aria-live="polite"></div>
+      </div>
+    </header>
+
+    <main>
+      <section id="setupScreen" class="panel">
+        <h2>Начало работы</h2>
+        <p class="panel-lead">Выберите тип разметки, укажите имя и загрузите данные. Реальные материалы дела не встраиваются в сайт — загружайте их только файлом со своего компьютера.</p>
+
+        <div class="setup-grid">
+          <div class="field">
+            <span class="field-label">Тип разметки</span>
+            <div class="choice-row" role="radiogroup" aria-label="Тип разметки">
+              <label class="choice-card">
+                <input type="radio" name="taskChoice" value="facts" checked>
+                <span class="choice-title">Факты</span>
+                <span class="choice-desc">Есть ли факт в цитате и какие у него атрибуты</span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="taskChoice" value="defects">
+                <span class="choice-title">Дефекты</span>
+                <span class="choice-desc">Действительно ли это дефект в материалах дела</span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="taskChoice" value="linking">
+                <span class="choice-title">Связи событий</span>
+                <span class="choice-desc">Одно ли это событие или разные</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="annotatorInput">Кто размечает</label>
+            <input id="annotatorInput" class="text-input" type="text" autocomplete="name" placeholder="Например: Иванова А.А." maxlength="120">
+            <p class="field-hint">Имя сохраняется вместе с ответами и попадает в экспорт.</p>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="loadDemoBtn" class="btn btn-primary" type="button">Загрузить демо</button>
+          <label class="btn btn-secondary file-btn" for="fileInput">Загрузить файл</label>
+          <input id="fileInput" type="file" accept=".json,.jsonl,application/json">
+          <button id="continueBtn" class="btn btn-ghost" type="button" hidden>Продолжить</button>
+        </div>
+
+        <div id="setupMessage" class="message" role="status" aria-live="polite"></div>
+
+        <details class="help-box">
+          <summary>Короткая инструкция</summary>
+          <ul>
+            <li><strong>1 / 2 / 3</strong> — быстрый выбор ответа.</li>
+            <li><strong>Enter</strong> — сохранить ответ и перейти дальше.</li>
+            <li><strong>Стрелки влево/вправо</strong> — переход по карточкам.</li>
+            <li>В режиме «Дефекты» ответ «Уточнить» требует комментария: что именно проверить.</li>
+            <li>Ответы автоматически сохраняются в <code>localStorage</code> вашего браузера.</li>
+            <li>Кнопка «Экспорт» скачивает JSON-файл с разметкой.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section id="workScreen" class="panel" hidden>
+        <div class="work-header">
+          <div>
+            <p id="taskBadge" class="task-badge"></p>
+            <h2 id="workTitle">Разметка</h2>
+            <p id="caseLabel" class="muted"></p>
+            <p id="annotatorLabel" class="muted"></p>
+          </div>
+          <div class="work-actions">
+            <button id="exportBtn" class="btn btn-primary" type="button">Экспорт JSON</button>
+            <button id="exportAdjudicationBtn" class="btn btn-secondary" type="button" hidden>Экспорт для приёмки</button>
+            <button id="saveProjectBtn" class="btn btn-secondary" type="button">Сохранить в проект</button>
+            <button id="backToSetupBtn" class="btn btn-ghost" type="button">К выбору</button>
+          </div>
+        </div>
+
+                <div class="progress-wrap" aria-live="polite">
+          <div class="progress-text">
+            <span id="progressText">0 ?? 0</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <p id="progressDetail" class="progress-detail">Размечено 0 из 0</p>
+        </div>
+
+        <div id="defectsToolbar" class="defects-toolbar" hidden>
+          <div class="toolbar-row">
+            <label class="filter-label" for="defectFilter">Показать</label>
+            <select id="defectFilter" class="select-input filter-select">
+              <option value="all">Все</option>
+              <option value="unmarked">Неразмеченные</option>
+              <option value="DEFECT">??</option>
+              <option value="NO_DEFECT">НЕТ</option>
+              <option value="CLARIFY">УТОЧНИТЬ</option>
+            </select>
+            <label class="inline-check toolbar-check" for="beforeUnloadToggle">
+              <input id="beforeUnloadToggle" type="checkbox" checked>
+              <span>Предупреждать при уходе</span>
+            </label>
+            <button id="shortcutsBtn" class="btn btn-ghost btn-small" type="button" aria-expanded="false" aria-controls="shortcutsPanel" title="Клавиши (?)">Клавиши (?)</button>
+            <button id="docsBtn" class="btn btn-ghost btn-small" type="button" title="Открыть любой документ дела">Документы дела</button>
+          </div>
+          <div id="unmarkedSummary" class="unmarked-summary" aria-live="polite"></div>
+          <div id="shortcutsPanel" class="shortcuts-panel" hidden>
+            <p class="shortcuts-title">Клавиши</p>
+            <ul class="shortcuts-list">
+              <li><kbd>1</kbd> — ДА (дефект есть)</li>
+              <li><kbd>2</kbd> — НЕТ (дефекта нет)</li>
+              <li><kbd>3</kbd> — УТОЧНИТЬ</li>
+              <li><kbd>J</kbd> — следующий дефект</li>
+              <li><kbd>K</kbd> — предыдущий дефект</li>
+              <li><kbd>Enter</kbd> — сохранить и дальше</li>
+              <li><kbd>←</kbd> / <kbd>→</kbd> — назад / вперёд</li>
+              <li><kbd>?</kbd> — показать или скрыть подсказку</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="workMessage" class="message" role="status" aria-live="polite"></div>
+
+        <div id="cardContainer" class="card-container"></div>
+
+        <div class="nav-row">
+          <button id="prevBtn" class="btn btn-secondary" type="button">Назад</button>
+          <button id="saveNextBtn" class="btn btn-primary" type="button">Сохранить и далее</button>
+          <button id="nextBtn" class="btn btn-secondary" type="button">Вперёд</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Нет сетевых запросов, нет внешних зависимостей. Для реальных данных используйте только локальный файл.</p>
+    </footer>
+  </div>
+
+  <div id="docsModal" class="docs-modal" hidden>
+    <div class="docs-modal-card" role="dialog" aria-modal="true" aria-labelledby="docsModalTitle">
+      <div class="docs-modal-head">
+        <h2 id="docsModalTitle">Документы дела</h2>
+        <button id="docsClose" class="btn btn-ghost btn-small" type="button">Закрыть</button>
+      </div>
+      <p class="docs-modal-hint">Только просмотр. Ничего не меняется и не отправляется.</p>
+      <label class="filter-label" for="docsSelect">Документ</label>
+      <select id="docsSelect" class="select-input"></select>
+      <pre id="docsText" class="docs-text"></pre>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

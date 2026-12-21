@@ -1,0 +1,73 @@
+{
+  "case_id": "gold-08-duplicate-hash",
+  "scenario_id": "duplicate_hash",
+  "version": "v1",
+  "split": "dev",
+  "adjudication_status": "draft_synthetic",
+  "owner_decision": "D-012",
+  "analysis_units": [
+    "span",
+    "document"
+  ],
+  "documents": [
+    {
+      "document_id": "doc-8a",
+      "version_id": "v1",
+      "path": "cases/gold-08-duplicate-hash/documents/certificate_a.txt",
+      "sha256": "4b9a6a38dad08c08ef7cdf6f406ea4cee947643ce01e49a7cf251a45f4c779de",
+      "text_length": 94,
+      "role": "certificate"
+    },
+    {
+      "document_id": "doc-8b",
+      "version_id": "v1",
+      "path": "cases/gold-08-duplicate-hash/documents/certificate_b_copy.txt",
+      "sha256": "4b9a6a38dad08c08ef7cdf6f406ea4cee947643ce01e49a7cf251a45f4c779de",
+      "text_length": 94,
+      "role": "duplicate_copy"
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q-duplicate-hash",
+      "task_type": "duplicate_document",
+      "question_text": "?????????????? ?? ?????????? ????????????? ?? ???????? ?-006?",
+      "gold_assertions": [
+        {
+          "assertion_id": "a1",
+          "status": "supported",
+          "normalized_value": "debt_absent|D-006|2024-09-01",
+          "source_spans": [
+            {
+              "span_id": "doc-8a:s1",
+              "document_id": "doc-8a",
+              "version_id": "v1",
+              "page": 1,
+              "char_start": 53,
+              "char_end": 93,
+              "quote": "????????????? ??????????? ?? 2024-09-01.",
+              "quote_sha256": "0d8bcfabf18a440fd36aa6bd06ee8783381682bac8eea7658c890594a8a68369"
+            }
+          ]
+        }
+      ],
+      "gold_events": [],
+      "gold_conflicts": [],
+      "gold_gaps": [],
+      "gold_document_relations": [
+        {
+          "type": "duplicate_content",
+          "left_document_id": "doc-8a",
+          "right_document_id": "doc-8b",
+          "relation": "same_sha256",
+          "canonical_document_id": "doc-8a"
+        }
+      ],
+      "expected_outcome": {
+        "answer_type": "boolean_fact",
+        "must_detect_duplicate": true,
+        "must_not_double_count": true
+      }
+    }
+  ]
+}

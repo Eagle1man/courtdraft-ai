@@ -1,0 +1,20 @@
+{
+  "case_id": "gold-07-missing-event",
+  "scenario_id": "missing_event",
+  "question_id": "q-missing-event",
+  "task_type": "missing_event",
+  "analysis_units": [
+    "event",
+    "gap"
+  ],
+  "question_text": "???? ?? ???????? ???????????? ?? ???????? ?-005?",
+  "documents": [
+    {
+      "document_id": "doc-7a",
+      "version_id": "v1",
+      "path": "documents/log.txt",
+      "role": "log"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="acceptance-token" content="__ACCEPTANCE_TOKEN__">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Вход в портал приёмки — CourtDraft AI</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="gate-body">
+  <main class="gate-wrap">
+    <section class="gate-card" aria-labelledby="gate-title">
+      <div class="brand gate-brand">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <div class="brand-text">
+          <strong>CourtDraft AI</strong>
+          <span>Юридическая приёмка реестра</span>
+        </div>
+      </div>
+
+      <h1 id="gate-title" class="gate-title">Введите код доступа</h1>
+      <p class="lead gate-lead">
+        Портал открыт для телефона или другого устройства в вашей локальной сети.
+        Код показан в окне запуска портала на компьютере (строка «КОД ДОСТУПА»).
+      </p>
+
+      <form id="gate-form" novalidate>
+        <label class="field">
+          <span>Код доступа</span>
+          <input
+            id="gate-code"
+            name="code"
+            class="gate-code-input"
+            type="text"
+            maxlength="32"
+            autocomplete="one-time-code"
+            autocapitalize="characters"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="ABCD2345"
+            aria-describedby="gate-hint"
+            required>
+        </label>
+        <p id="gate-hint" class="field-hint">Регистр букв не важен. Пробелы игнорируются.</p>
+        <div id="gate-error" class="alert hidden" role="alert"></div>
+        <button type="submit" id="gate-submit" class="btn btn-primary btn-large gate-btn">Войти в портал</button>
+      </form>
+
+      <p class="fine-print gate-note">
+        Реестр и акты приёмки хранятся только на компьютере с порталом; на телефон
+        передаётся лишь страница. Вход запоминается в этом браузере на 12 часов.
+      </p>
+      <p class="fine-print gate-note">
+        Если код неизвестен или утерян — остановите портал на компьютере и запустите
+        заново: будет создан новый код.
+      </p>
+    </section>
+  </main>
+  <script src="/gate.js" defer></script>
+</body>
+</html>

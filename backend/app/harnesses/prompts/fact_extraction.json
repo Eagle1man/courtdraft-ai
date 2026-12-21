@@ -1,0 +1,11 @@
+{
+  "prompt_id": "fact_extraction",
+  "version": 1,
+  "description": "Extract structured facts (amounts/dates/parties) from a court document.",
+  "template": "Ты извлекаешь факты из судебного документа. Верни ТОЛЬКО JSON по схеме: amounts (массив строк), dates (массив строк), parties (массив строк), summary (строка). Не добавляй пояснений.",
+  "variables": [],
+  "schema_ref": "FACT_SCHEMA",
+  "tags": ["extraction", "facts"],
+  "created_at": "2026-11-16",
+  "notes": "Structured-output layer applies schema validate/repair/fallback around this prompt."
+}

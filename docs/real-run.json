@@ -1,0 +1,120 @@
+{
+  "date": "2026-10-31 18:59",
+  "case_number": "DEMO-001",
+  "version": 3,
+  "provider": "ollama",
+  "model": "vikhr-7b:latest",
+  "elapsed_seconds": 351.3,
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "chars": 293,
+      "latency_ms": 0,
+      "is_mock": false,
+      "needs_review": true,
+      "error": "",
+      "gaps": [
+        "Состав суда: данных нет в материалах дела",
+        "Секретарь судебного заседания: данных нет в материалах дела",
+        "Дата принятия решения: данных нет в материалах дела"
+      ]
+    },
+    {
+      "key": "descriptive",
+      "name": "Описательная часть",
+      "chars": 692,
+      "latency_ms": 0,
+      "is_mock": false,
+      "needs_review": false,
+      "error": "",
+      "gaps": []
+    },
+    {
+      "key": "objections",
+      "name": "Доводы ответчика",
+      "chars": 567,
+      "latency_ms": 0,
+      "is_mock": false,
+      "needs_review": false,
+      "error": "",
+      "gaps": []
+    },
+    {
+      "key": "established",
+      "name": "УСТАНОВИЛ",
+      "chars": 60,
+      "latency_ms": 189901,
+      "is_mock": false,
+      "needs_review": false,
+      "error": "",
+      "gaps": []
+    },
+    {
+      "key": "motivating",
+      "name": "Мотивировочная часть",
+      "chars": 114,
+      "latency_ms": 160371,
+      "is_mock": false,
+      "needs_review": true,
+      "error": "",
+      "gaps": [
+        "обстоятельство «наступление срока оплаты» не подтверждено ни одним документом дела",
+        "обстоятельство «проценты по ст. 395 ГК РФ (если неустойки нет)» не подтверждено ни одним документом дела"
+      ]
+    },
+    {
+      "key": "operative",
+      "name": "РЕШИЛ",
+      "chars": 640,
+      "latency_ms": 0,
+      "is_mock": false,
+      "needs_review": false,
+      "error": "",
+      "gaps": []
+    }
+  ],
+  "verification": {
+    "status": "REVIEW_REQUIRED",
+    "issues": 9,
+    "critical": 0,
+    "high": 0,
+    "claims_checked": 6,
+    "unsupported_claims": 0
+  },
+  "preflight": {
+    "ready": true,
+    "checks": [
+      {
+        "name": "provider",
+        "state": "OK",
+        "detail": "LLM_PROVIDER=ollama, модель vikhr-7b:latest",
+        "hint": ""
+      },
+      {
+        "name": "ollama",
+        "state": "OK",
+        "detail": "сервер отвечает: http://127.0.0.1:11434",
+        "hint": ""
+      },
+      {
+        "name": "model",
+        "state": "OK",
+        "detail": "модель vikhr-7b:latest в реестре",
+        "hint": ""
+      },
+      {
+        "name": "memory",
+        "state": "WARN",
+        "detail": "модель 4.0 ГБ влезает в 7.8 ГБ, но сейчас свободно 3.6: нужно освободить около 1.2 ГБ",
+        "hint": "закройте тяжёлые программы (кто занял: python scripts\\memory_report.py); без этого прогон уйдёт в подкачку и будет идти очень долго"
+      },
+      {
+        "name": "embeddings",
+        "state": "WARN",
+        "detail": "EMBEDDING_PROVIDER=local, модель bge-m3",
+        "hint": "если модели нет, система работает в деградации — это допустимо, но поиск по смыслу будет отключён"
+      }
+    ]
+  }
+}

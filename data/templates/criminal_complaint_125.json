@@ -1,0 +1,479 @@
+{
+  "id": "criminal_complaint_125",
+  "name": "Жалоба в суд на действия (бездействие) следователя",
+  "domain": "criminal",
+  "stage": "pretrial_judicial_control",
+  "stage_label": "Досудебный судебный контроль по ст. 125 УПК РФ",
+  "document_type": "complaint",
+  "description": "Проект жалобы в районный суд на действия (бездействие) следователя в порядке ст. 125 УПК РФ.",
+  "legal_basis": "ст. 125 УПК РФ",
+  "language": "ru",
+  "notes": "Шаблон задаёт скелет процессуального документа, а не готовый текст. Норма-основание сверена с реестром норм УПК (редакция с 06.08.2026): ст. 125 «Судебный порядок рассмотрения жалоб». Судебная практика в реестре отсутствует, поэтому цитирование практики без подтверждённого источника запрещено. Каждый факт должен иметь source_refs. Система готовит проект, решение принимает человек.",
+  "norm_basis": [
+    {
+      "code": "УПК",
+      "article": "125",
+      "title": "Судебный порядок рассмотрения жалоб",
+      "effective_from": "2026-08-06",
+      "effective_to": null,
+      "edition": "с 06.08.2026, актуальная",
+      "source": "registry/upk.json",
+      "role": "Процессуальное основание подачи и рассмотрения жалобы"
+    }
+  ],
+  "sections": [
+    {
+      "key": "introductory",
+      "name": "Вводная часть",
+      "purpose": "суд, заявитель, защитник, номер дела, должностное лицо и орган, чьи действия обжалуются",
+      "required_fields": [
+        "court_name",
+        "case_number",
+        "applicant_name",
+        "applicant_status",
+        "defense_counsel",
+        "defense_counsel_address",
+        "respondent_official",
+        "respondent_body"
+      ],
+      "prompt_hint": "Укажи суд, заявителя, номер дела, должностное лицо и орган строго по материалам. Не называй должностное лицо, если его полномочия и участие не подтверждены документом.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "В <<COURT_NAME>>\nот <<APPLICANT_NAME>>,\n<<APPLICANT_STATUS>>,\nзащитник: <<DEFENSE_COUNSEL>>,\nадрес: <<DEFENSE_COUNSEL_ADDRESS>>\n\nуголовное дело № <<CASE_NUMBER>>\nдолжностное лицо, чьи действия (бездействие) обжалуются: <<RESPONDENT_OFFICIAL>>\nорган: <<RESPONDENT_BODY>>"
+    },
+    {
+      "key": "jurisdiction",
+      "name": "Обоснование подсудности и подследственности",
+      "purpose": "почему жалоба рассматривается этим судом в порядке ст. 125 УПК РФ",
+      "required_fields": [
+        "jurisdiction_basis"
+      ],
+      "prompt_hint": "Обоснуй подсудность сведениями из материалов: место производства предварительного расследования и нахождение органа. Не добавляй нормы о подсудности, которых нет в norm_basis.",
+      "evidence_categories": [
+        "case_metadata"
+      ],
+      "skeleton": "Жалоба подаётся в <<COURT_NAME>> в порядке ст. 125 УПК РФ.\nПодсудность: <<JURISDICTION_BASIS>>."
+    },
+    {
+      "key": "motivating",
+      "name": "Мотивировочная часть",
+      "purpose": "обжалуемые действия (бездействие), дата и обстоятельства, нарушенные права, источники, нормы и практика",
+      "required_fields": [
+        "challenged_action",
+        "action_date",
+        "circumstances",
+        "rights_violated",
+        "fact_sources",
+        "norm_refs",
+        "practice_refs"
+      ],
+      "prompt_hint": "Соблюдай порядок: факты, затем нормы из norm_basis, затем практика. Не оценивай виновность лица и не пересказывай существо обвинения. Проверяй только законность обжалуемых действий (бездействия).",
+      "evidence_categories": [
+        "case_facts",
+        "evidence",
+        "legal_position",
+        "unresolved"
+      ],
+      "skeleton": "1. Обжалуемые действия (бездействие):\n<<CHALLENGED_ACTION>>\n\n2. Дата, место и обстоятельства:\n<<ACTION_DATE>>\n<<CIRCUMSTANCES>>\n\n3. Какие права и свободы нарушены:\n<<RIGHTS_VIOLATED>>\n\n4. Источники сведений (документ, страница, абзац, цитата):\n<<FACT_SOURCES>>\n\n5. Правовые основания:\n<<NORM_REFS>>\n\n6. Судебная практика:\n<<PRACTICE_OR_REVIEW>>"
+    },
+    {
+      "key": "petition",
+      "name": "Просительная часть",
+      "purpose": "признать действия (бездействие) незаконными и обязать устранить нарушения",
+      "required_fields": [
+        "respondent_official",
+        "challenged_action"
+      ],
+      "prompt_hint": "Сформулируй просьбу точно: какие действия (бездействие) признать незаконными и какие нарушения устранить. Не проси принять решение по существу уголовного дела.",
+      "evidence_categories": [
+        "legal_position"
+      ],
+      "skeleton": "На основании изложенного, руководствуясь ст. 125 УПК РФ,\nПРОШУ:\n1. Признать незаконными действия (бездействие) <<RESPONDENT_OFFICIAL>>, выразившиеся в: <<CHALLENGED_ACTION>>.\n2. Обязать <<RESPONDENT_OFFICIAL>> устранить допущенные нарушения."
+    },
+    {
+      "key": "attachments",
+      "name": "Приложения",
+      "purpose": "копии жалобы, ответов и документов, подтверждающих обжалуемые действия",
+      "required_fields": [
+        "attachments"
+      ],
+      "prompt_hint": "Перечисли только те документы, которые есть в материалах или приложены к жалобе. Не выдумывай ответы, уведомления и их реквизиты.",
+      "evidence_categories": [
+        "evidence"
+      ],
+      "skeleton": "Приложение:\n<<ATTACHMENTS>>"
+    },
+    {
+      "key": "signature",
+      "name": "Подпись и дата",
+      "purpose": "дата подачи жалобы и подписант",
+      "required_fields": [
+        "date",
+        "signatory"
+      ],
+      "prompt_hint": "Дата и подписант должны быть подтверждены. Не подставляй вымышленное имя или дату.",
+      "evidence_categories": [
+        "case_metadata",
+        "participants"
+      ],
+      "skeleton": "<<DATE>>\n\n<<SIGNATORY>>\n__________________ (подпись)"
+    }
+  ],
+  "placeholders": [
+    {
+      "key": "<<COURT_NAME>>",
+      "field": "court_name",
+      "description": "Наименование суда",
+      "required": true
+    },
+    {
+      "key": "<<APPLICANT_NAME>>",
+      "field": "applicant_name",
+      "description": "ФИО заявителя",
+      "required": true
+    },
+    {
+      "key": "<<APPLICANT_STATUS>>",
+      "field": "applicant_status",
+      "description": "Процессуальное положение заявителя (подозреваемый, обвиняемый, подсудимый, защитник)",
+      "required": true
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL>>",
+      "field": "defense_counsel",
+      "description": "ФИО защитника; пустое значение допустимо",
+      "required": false
+    },
+    {
+      "key": "<<DEFENSE_COUNSEL_ADDRESS>>",
+      "field": "defense_counsel_address",
+      "description": "Адрес защитника",
+      "required": false
+    },
+    {
+      "key": "<<CASE_NUMBER>>",
+      "field": "case_number",
+      "description": "Номер уголовного дела",
+      "required": true
+    },
+    {
+      "key": "<<RESPONDENT_OFFICIAL>>",
+      "field": "respondent_official",
+      "description": "Должностное лицо, чьи действия обжалуются",
+      "required": true
+    },
+    {
+      "key": "<<RESPONDENT_BODY>>",
+      "field": "respondent_body",
+      "description": "Орган, в котором состоит должностное лицо",
+      "required": true
+    },
+    {
+      "key": "<<CHALLENGED_ACTION>>",
+      "field": "challenged_action",
+      "description": "Обжалуемые действия или бездействие",
+      "required": true
+    },
+    {
+      "key": "<<ACTION_DATE>>",
+      "field": "action_date",
+      "description": "Дата совершения обжалуемого действия (бездействия)",
+      "required": true
+    },
+    {
+      "key": "<<JURISDICTION_BASIS>>",
+      "field": "jurisdiction_basis",
+      "description": "Подсудность по материалам дела",
+      "required": true
+    },
+    {
+      "key": "<<CIRCUMSTANCES>>",
+      "field": "circumstances",
+      "description": "Обстоятельства, подтверждённые источниками",
+      "required": true
+    },
+    {
+      "key": "<<RIGHTS_VIOLATED>>",
+      "field": "rights_violated",
+      "description": "Какие права и свободы нарушены",
+      "required": true
+    },
+    {
+      "key": "<<FACT_SOURCES>>",
+      "field": "fact_sources",
+      "description": "Источники фактов: document_id, page, paragraph, quote",
+      "required": true
+    },
+    {
+      "key": "<<NORM_REFS>>",
+      "field": "norm_refs",
+      "description": "Ссылки только на ст. 125 УПК РФ из norm_basis",
+      "required": true
+    },
+    {
+      "key": "<<PRACTICE_OR_REVIEW>>",
+      "field": "practice_refs",
+      "description": "Подтверждённая практика либо маркер «ТРЕБУЕТ ПРОВЕРКИ СПЕЦИАЛИСТОМ»",
+      "required": false
+    },
+    {
+      "key": "<<ATTACHMENTS>>",
+      "field": "attachments",
+      "description": "Перечень приложений",
+      "required": true
+    },
+    {
+      "key": "<<DATE>>",
+      "field": "date",
+      "description": "Дата подачи жалобы",
+      "required": true
+    },
+    {
+      "key": "<<SIGNATORY>>",
+      "field": "signatory",
+      "description": "ФИО и процессуальное положение подписанта",
+      "required": true
+    }
+  ],
+  "watermark": {
+    "text": "ЧЕРНОВИК",
+    "placement": "every_page",
+    "font_size_pt": 72,
+    "rotation_deg": -45,
+    "opacity": 0.12,
+    "color": "gray"
+  },
+  "needs_check": {
+    "title": "НЕОБХОДИМО ПРОВЕРИТЬ",
+    "required": true,
+    "items": [
+      "Проверить, что обжалуемое действие (бездействие) относится к ст. 125 УПК РФ и не подлежит рассмотрению в ином порядке.",
+      "Проверить дату, место и должностное лицо по материалам дела.",
+      "Проверить, не подана ли жалоба в порядке ст. 124 УПК РФ и не рассмотрена ли она.",
+      "Сверить редакцию ст. 125 УПК РФ на дату обращения.",
+      "Проверить полномочия заявителя и защитника, наличие ордера или доверенности.",
+      "Проверить подсудность районного суда по месту производства предварительного расследования или нахождения органа.",
+      "Не цитировать судебную практику без подтверждённого источника: в реестре норм практика отсутствует."
+    ]
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Заполнение шаблона criminal_complaint_125",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "court_name",
+      "case_number",
+      "applicant_name",
+      "applicant_status",
+      "respondent_official",
+      "respondent_body",
+      "challenged_action",
+      "action_date",
+      "jurisdiction_basis",
+      "circumstances",
+      "rights_violated",
+      "fact_sources",
+      "norm_refs",
+      "attachments",
+      "date",
+      "signatory",
+      "needs_check"
+    ],
+    "properties": {
+      "court_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "case_number": {
+        "type": "string",
+        "minLength": 1
+      },
+      "applicant_name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "applicant_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defense_counsel": {
+        "type": "string"
+      },
+      "defense_counsel_address": {
+        "type": "string"
+      },
+      "respondent_official": {
+        "type": "string",
+        "minLength": 1
+      },
+      "respondent_body": {
+        "type": "string",
+        "minLength": 1
+      },
+      "challenged_action": {
+        "type": "string",
+        "minLength": 1
+      },
+      "action_date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "jurisdiction_basis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "circumstances": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "rights_violated": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "fact_sources": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "document_id",
+            "quote"
+          ],
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "paragraph": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "norm_refs": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Ссылки только на статьи из norm_basis шаблона. Поле title должно совпадать с названием статьи в реестре норм.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "article",
+            "title"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "УПК"
+              ]
+            },
+            "article": {
+              "type": "string",
+              "enum": [
+                "125"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "part": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "practice_refs": {
+        "type": "array",
+        "description": "Только подтверждённые источники судебной практики. Пустой массив означает, что практика не проверена.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "quote"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verified": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "attachments": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": "Перечень приложений; пустой массив допустим"
+      },
+      "date": {
+        "type": "string",
+        "minLength": 1
+      },
+      "signatory": {
+        "type": "string",
+        "minLength": 1
+      },
+      "needs_check": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Пункты для блока «НЕОБХОДИМО ПРОВЕРИТЬ» в конце документа.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "updated": "2026-12-10",
+  "evidence_categories": {
+    "case_metadata": "Номер уголовного дела, суд, стадия, статус",
+    "participants": "Участники и их процессуальные роли",
+    "case_facts": "Факты из графа дела с источниками",
+    "evidence": "Доказательства и сведения об их допустимости",
+    "legal_position": "Правовая позиция и нормы из реестра",
+    "unresolved": "Пробелы и вопросы без ответа"
+  }
+}

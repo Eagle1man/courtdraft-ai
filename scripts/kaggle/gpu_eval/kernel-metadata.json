@@ -1,0 +1,17 @@
+{
+  "id": "orel1986/courtdraft-eval-gpu",
+  "title": "courtdraft eval gpu",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "orel1986/courtdraft-meno-lite-gguf",
+    "orel1986/courtdraft-eval-code",
+    "orel1986/courtdraft-ollama"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

@@ -1,0 +1,44 @@
+{
+  "harness_id": "qwen38_27b",
+  "status": "server_only",
+  "blocked_reason": "requires_server_gpu_or_measured_offload; not runnable on 8GB RAM / RTX 3050",
+  "model": {
+    "model_id": "Qwen/Qwen3.8-27B",
+    "revision": "UNPINNED",
+    "tokenizer_id": "Qwen/Qwen3.8-27B",
+    "adapter_id": null,
+    "quantization": null,
+    "backend": "server"
+  },
+  "runtime": {
+    "backend": "server",
+    "max_context_tokens": null,
+    "max_output_tokens": null,
+    "timeout_seconds": null
+  },
+  "harness": {
+    "version": "0.1.0",
+    "capability_library_version": "0.1.0",
+    "state_schema_version": 1,
+    "flags": {
+      "require_provenance": true,
+      "require_human_approval": true,
+      "allow_external_llm": false
+    }
+  },
+  "budgets": {},
+  "metadata": {
+    "family": "qwen",
+    "target": "server_research",
+    "measurement_required": [
+      "server_environment",
+      "pinned_revision",
+      "quantization_or_offload_config",
+      "tokenizer_chat_template",
+      "measured_context_budget",
+      "measured_latency"
+    ],
+    "runnable": false,
+    "local_runtime_supported": false
+  }
+}

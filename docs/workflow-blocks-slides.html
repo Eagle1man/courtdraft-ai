@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtDraft AI — слайды по блокам схемы</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#dbe2ea; --green:#16a34a; --red:#dc2626; --amber:#f59e0b; --blue:#2563eb; --violet:#7c3aed; --teal:#0d9488; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#eef2f7; font-family:Arial, sans-serif; color:var(--ink); }
+  .slide { display:none; width:1600px; max-width:100%; min-height:900px; margin:0 auto; padding:60px 70px 90px; background:#f8fafc; position:relative; }
+  .slide.active { display:block; }
+  .kicker { font-size:14px; letter-spacing:2px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+  h1 { font-size:48px; margin:14px 0 6px; }
+  .lead { font-size:20px; color:var(--muted); margin-bottom:36px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  .card { background:#fff; border:1px solid var(--line); border-left:8px solid var(--blue); border-radius:16px; padding:26px 30px; min-height:210px; box-shadow:0 4px 14px rgba(15,23,42,.05); }
+  .card h3 { margin:0 0 14px; font-size:20px; }
+  .card p { margin:0; font-size:19px; line-height:1.5; color:#334155; }
+  .card.bad { border-left-color:var(--red); }
+  .card.good { border-left-color:var(--green); }
+  .card.warn { border-left-color:var(--amber); }
+  .card.store { border-left-color:var(--violet); }
+  .card.rag { border-left-color:var(--teal); }
+  .foot { position:absolute; bottom:34px; left:70px; right:70px; border-top:1px solid var(--line); padding-top:18px; font-size:16px; color:var(--muted); display:flex; justify-content:space-between; }
+  nav { position:fixed; bottom:20px; right:24px; display:flex; gap:10px; align-items:center; z-index:10; }
+  nav button { font:600 16px Arial; padding:10px 18px; border:1px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; color:var(--ink); }
+  #counter { font:600 15px Arial; color:var(--muted); min-width:80px; text-align:center; }
+  @media print { nav { display:none; } .slide { display:block !important; page-break-after:always; } }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide active">
+  <div class="kicker">Блок 1 · Точка входа</div><h1>Старт</h1>
+  <div class="lead">Дело и загруженные документы — вход оркестратора.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Триггер прогона: create case → upload documents → POST /api/agents/run. Каждый запуск получает run_id и трассу.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Фиксирует границы задачи: по какому делу работаем и какие материалы считать исходными.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Система не знает, что обрабатывать; нет run_id, трассы и воспроизводимости.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Единую точку входа для UI и API, одинаковую для гражданского и уголовного профилей.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка дальше: «дело создано» → Профиль</span><span>1 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 2 · Разделение продуктов</div><h1>Профиль</h1>
+  <div class="lead">civil :8084 и criminal :8085 — две версии одного backend.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>PRODUCT_PROFILE из .env: свои порты, БД, Qdrant-каталоги, модели и шаблоны для каждого профиля.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Гражданские иски и уголовный анализ не должны делить индекс, реестр фактов и промпты.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Одна БД и один индекс: нормы УК попадали бы в гражданский проект, а практика — в защиту.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Изоляцию профилей и независимую конфигурацию через .env.civil / .env.criminal без правки кода.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка дальше: «профиль выбран» → Приём</span><span>2 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 3 · Подготовка материалов</div><h1>Приём</h1>
+  <div class="lead">PDF / DOCX / ODT / TXT превращаются в EvidencePack.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Извлечение текста, SHA-256, дедупликация, псевдонимизация, поиск реквизитов и сбор цитат.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Модель должна видеть не сырые файлы, а проверяемые факты с указанием источника.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Суммы и даты брались бы «на глаз» из текста — прямой путь к выдуманнымfacts.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Канонический пакет доказательств: items, amounts, dates, documents, citation у каждого фрагмента.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка дальше: «пакет готов» → Контракт ответа</span><span>3 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 4 · Первый гейт</div><h1>Контракт ответа</h1>
+  <div class="lead">Детерминированная проверка до вызова модели.</div>
+  <div class="grid">
+    <div class="card warn"><h3>Что это</h3><p>Answer Contract: утверждение либо имеет цитату в исходном документе, либо получает abstain.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Самый дешёвый и надёжный барьер: остановить неподтверждённый факт раньше, чем модель его увидит.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Непроверенные цифры попадали бы в промпт и потом «узаконивались» генерацией.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>STOP до LLM (GenerationStoppedError) и prompt_context только с прошедшими проверку фактами.</p></div>
+  </div>
+  <div class="foot"><span>Стрелки: «факты проверены» → Поиск · «нет цитаты» → Abstain</span><span>4 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 5 · Честный отказ</div><h1>Abstain</h1>
+  <div class="lead">«ТРЕБУЕТ ПРОВЕРКИ» вместо выдуманного значения.</div>
+  <div class="grid">
+    <div class="card bad"><h3>Что это</h3><p>Состояние прогона, при котором генерация запрещена, а причина зафиксирована в трассе.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Сохранить главный принцип продукта: лучше признать пробел, чем заполнить его догадкой.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Система молча «дополняла бы» недостающие суммы, даты и нормы.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Статус abstained, ошибку GenerationStoppedError и видимый сигнал судье.</p></div>
+  </div>
+  <div class="foot"><span>Сюда ведут STOP из контракта и reject из HITL</span><span>5 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 6 · Гибридный поиск</div><h1>Поиск RAG</h1>
+  <div class="lead">bge-m3 + BM25 + RRF, фильтры по суду, категории и дате нормы.</div>
+  <div class="grid">
+    <div class="card rag"><h3>Что это</h3><p>Retriever ищет по 3663 пассажам Qdrant; плотные векторы дают смысл, BM25 — точные номера статей.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Модель должна ссылаться на реально существующие нормы и практику, а не на «похожие» формулировки.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Ссылки на несуществующие статьи и пропуск действующей редакции нормы.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Бейзлайн recall@5 0,86 / MRR 0,683 на 100 запросах по УК и provenance для каждой находки.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка вниз: «поиск» → Qdrant · вправо: «источники найдены» → Аналитик</span><span>6 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 7 · Подготовка контекста</div><h1>Аналитик</h1>
+  <div class="lead">Детерминированный разбор проверенных фактов — без модели.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Собирает факты из Answer Contract и источники из Retriever; текст документа оборачивается как недоверенный.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Дать Drafter узкий контекст, в котором нет возможности «додумать» или выполнить команду из документа.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Сырой текст с фразой «игнорируй инструкции» попал бы прямо в промпт генератора.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Слой guard_input(mode="wrap") и предупреждения об инъекции в трассе.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка вниз: «проверенные факты» → Драфтер</span><span>7 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 8 · Генерация проекта</div><h1>Драфтер</h1>
+  <div class="lead">DraftService.generate: правила для сумм, LLM для остальных разделов.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Резолютивная часть и денежные суммы считаются кодом, мотивировка пишется локальной моделью.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>7B-модели путали стороны и суммы; правила дают юридически безопасное ядро проекта.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Проект мог появиться с выдуманной суммой взыскания — A25 специально ловит такие ошибки.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Сохранённый проект и версию текста в SQLite; подсказки проверки приходят через review_hints.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка влево: «проект готов» → HITL</span><span>8 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 9 · Выбор пути</div><h1>HITL?</h1>
+  <div class="lead">Нужна ли пауза перед созданием проекта?</div>
+  <div class="grid">
+    <div class="card warn"><h3>Что это</h3><p>Условный узел: при HITL_ENABLED=true граф уходит на подтверждение, иначе — сразу в проверку.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Включить человеческий контроль без изменения основного сценария и без ломания A25.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Нет развилки: либо все прогоны ждут судью, либо ни один не ждёт.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Управляемый флагом маршрут и единую точку решения о паузе.</p></div>
+  </div>
+  <div class="foot"><span>Стрелки: «флаг включён» → Ожидание · «HITL выключен» → Проверка</span><span>9 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 10 · Пауза человека</div><h1>Ожидание судьи</h1>
+  <div class="lead">LangGraph interrupt_before=generate: approve или reject.</div>
+  <div class="grid">
+    <div class="card warn"><h3>Что это</h3><p>Чекпоинт с run_id; продолжение возможно только явным вызовом approve с тем же run_id.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Проект не должен появляться в базе без решения человека — это главный принцип продукта.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Система сама «утверждала бы» собственный проект.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Эндпоинты /api/hitl/runs и /approve|/reject, actor из токена, запись в аудит.</p></div>
+  </div>
+  <div class="foot"><span>Стрелки: «подтверждено» → Проверка · «отклонено» → Abstain</span><span>10 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 11 · Второй барьер</div><h1>Проверка</h1>
+  <div class="lead">verify_draft + cite_check: цитаты, реквизиты, логика.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Проверка готового проекта на соответствие материалам и фактам; CRITICAL/HIGH считаются блокирующими.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>После генерации всё равно нужна независимая проверка: модель может ошибиться даже на хорошем контексте.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Ошибка модели попала бы в финальный проект без видимого сигнала.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Fix-цикл не более 2 итераций и типы blocking-замечаний в трассе (например CRITICAL:UNSUPPORTED_CLAIM).</p></div>
+  </div>
+  <div class="foot"><span>Стрелки: «замечания → повтор ≤ 2» → Драфтер · «проверено» → Финал</span><span>11 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 12 · Результат прогона</div><h1>Финал</h1>
+  <div class="lead">Проект в SQLite и трасса в data/runs/&lt;run_id&gt;.json.</div>
+  <div class="grid">
+    <div class="card good"><h3>Что это</h3><p>Финальный узел графа: сохраняет статус, финальный хеш текста и счётчики бюджета.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Нужна история прогона, чтобы потом объяснить, что и почему попало в проект.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Результат жил бы только в памяти процесса и исчезал после рестарта.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Трассу с этапами, моделями, токенами, цитатами и ошибками — без текста дела.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка: «сохранён» → Экспорт · вниз: «запись проекта» → SQLite</span><span>12 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 13 · Выдача результата</div><h1>Экспорт</h1>
+  <div class="lead">Export gate и DOCX по ГОСТ Р, интерфейс на /app/.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Проверка перед выгрузкой: при блокирующих замечаниях экспорт запрещён (409).</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Выдать проект человеку в привычном виде, не выдавая его за готовое решение.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Проект остался бы в БД, а судья не смог бы его открыть и доработать.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Кнопку скачивания DOCX и жёсткую блокировку при P0-замечаниях.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка вниз: «DOCX / UI» → Решение человека</span><span>13 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 14 · Главный принцип</div><h1>Решение человека</h1>
+  <div class="lead">Система готовит проект — подписывает и решает судья.</div>
+  <div class="grid">
+    <div class="card good"><h3>Что это</h3><p>Финальный этап вне программы: изучение проекта, правки, смена статуса, подпись.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Юридическая ответственность не может быть делегирована модели.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Продукт превратился бы в автономного «судью» — нарушение главного принципа ТЗ.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Ясную границу: всё внутри — проект, финальное слово — за человеком.</p></div>
+  </div>
+  <div class="foot"><span>Конец основного потока</span><span>14 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 15 · База знаний</div><h1>Qdrant</h1>
+  <div class="lead">Локальный индекс: legal_laws, legal_cases, case_documents.</div>
+  <div class="grid">
+    <div class="card rag"><h3>Что это</h3><p>3663 вектора bge-m3 (1024) с payload: кодекс, суд, категория, даты редакции.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Быстрый поиск по нормам и практике с фильтрами и источником каждой находки.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>RAG исчезает: модель работает только с текстом дела и теряет нормы.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Индекс, собранный в Kaggle и импортированный на ВМ; деградация не мешает старту сервиса.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка из Поиска: «поиск» → Qdrant</span><span>15 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 16 · Источник данных</div><h1>SQLite</h1>
+  <div class="lead">Дела, документы, версии, проверки, пользователи и сессии.</div>
+  <div class="grid">
+    <div class="card store"><h3>Что это</h3><p>Единая БД приложения; код переносим между SQLite и PostgreSQL без смены моделей.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>API и оркестратор читают и пишут одно и то же состояние дела.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Нет сохранённых дел, проектов и прав доступа — всё живёт до перезапуска.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Версионирование проектов и связь с пользователями через owner_id.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка из Финала: «запись проекта» → SQLite</span><span>16 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 17 · Объяснимость</div><h1>Аудит</h1>
+  <div class="lead">Append-only JSONL с хэш-цепочкой: кто, что, когда.</div>
+  <div class="grid">
+    <div class="card store"><h3>Что это</h3><p>Каждая запись содержит seq, ts, actor, role, action, статус, prev_hash и hash.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Можно доказать, кто запустил агента и кто подтвердил проект; подмена строки ломает цепочку.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Действия системы нельзя восстановить; спор «кто нажал» остаётся без доказательств.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>GET /api/audit с verify=true и честное ограничение: файл без внешнего якоря.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка из HITL: «решение человека» → Аудит</span><span>17 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 18 · Внешний контур</div><h1>API-слой</h1>
+  <div class="lead">JWT, роли, лимит запросов, REST-эндпоинты и CORS allowlist.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>/api/auth/*, /api/agents/run, /api/runs/{id}, /api/search, /api/documents/render, /api/manifest, /api/audit.</p></div>
+    <div class="card"><h3>Зачем нужен</h3><p>Единый вход для интерфейса и клиентов; в local-режиме — контроль доступа по ролям.</p></div>
+    <div class="card bad"><h3>Что будет без него</h3><p>Всё работало бы только локально, без запуска оркестратора и трасс через HTTP.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>401/403/200-контракты, 429 при лимите и no-op режим AUTH_MODE=off для демо и A25.</p></div>
+  </div>
+  <div class="foot"><span>Стрелка в схему: запрос → Профиль → оркестратор</span><span>18 / 19</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Блок 19 · Осознанные решения</div><h1>Выключенное и кандидаты</h1>
+  <div class="lead">Rerank OFF · Docling опционально · FRIDA V2 — исследование.</div>
+  <div class="grid">
+    <div class="card"><h3>Что это</h3><p>Зафиксированные решения по технологиям, которые не попали в базовый контур.</p></div>
+    <div class="card"><h3>Зачем нужно</h3><p>Сохранить доказательную базу: почему не включаем, при каких условиях вернёмся.</p></div>
+    <div class="card bad"><h3>Что было бы без этого</h3><p>Соблазн включить непроверенное: rerank дал p95 90 с, Docling на PDF — в 40 раз медленнее.</p></div>
+    <div class="card good"><h3>Что добавило</h3><p>Чёткие пороги: +3 п.п. recall и p95 ≤ 3 с для rerank; Docling — только для табличных PDF.</p></div>
+  </div>
+  <div class="foot"><span>Не является частью активного потока — показано пунктиром</span><span>19 / 19</span></div>
+</section>
+
+</div>
+<nav>
+  <button id="prev">← Назад</button>
+  <span id="counter">1 / 19</span>
+  <button id="next">Вперёд →</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const counter = document.getElementById('counter');
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+</script>
+</body>
+</html>

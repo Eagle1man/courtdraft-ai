@@ -1,0 +1,23 @@
+[Unit]
+Description=CourtDraft AI - civil profile (port 8081)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntuii
+Group=ubuntuii
+WorkingDirectory=/home/ubuntuii/courtdraft-ai/backend
+Environment=PYTHONUNBUFFERED=1
+Environment=PRODUCT_PROFILE=civil
+Environment=STORAGE_DIR=data/cases/civil
+Environment=QDRANT_PATH=data/qdrant/civil
+Environment=RESPONSE_CACHE_PATH=data/cache/civil.sqlite
+ExecStart=/home/ubuntuii/courtdraft-ai/backend/.venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8081
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,56 @@
+{
+  "harness_id": "vikhr7b_base",
+  "status": "active",
+  "blocked_reason": "",
+  "model": {
+    "model_id": "Vikhrmodels/Vikhr-7B-instruct_0.2",
+    "revision": "ea842b69699849ee6da1d95cecae38f1a0ad321cc1862292c94439b74212bfe7",
+    "tokenizer_id": "Vikhrmodels/Vikhr-7B-instruct_0.2",
+    "adapter_id": null,
+    "quantization": "Q4_K_M",
+    "backend": "ollama"
+  },
+  "runtime": {
+    "backend": "ollama",
+    "max_context_tokens": 2048,
+    "max_output_tokens": 64,
+    "timeout_seconds": 128
+  },
+  "harness": {
+    "version": "0.1.0",
+    "capability_library_version": "0.1.0",
+    "state_schema_version": 1,
+    "flags": {
+      "require_provenance": true,
+      "require_human_approval": true,
+      "allow_external_llm": false
+    }
+  },
+  "budgets": {
+    "max_context_tokens": 2048,
+    "max_output_tokens": 64,
+    "instruction_tokens": 89,
+    "safety_margin_tokens": 205,
+    "available_input_tokens": 1690
+  },
+  "metadata": {
+    "family": "vikhr",
+    "target": "russian_base",
+    "ollama_tag": "vikhr-7b:latest",
+    "tokenizer_path": "D:\\courtdraft-ai\\models\\external\\hf\\Vikhrmodels__Vikhr-7B-instruct_0.2\\tokenizer",
+    "measurement_required": [
+      "pinned_revision",
+      "quantization",
+      "tokenizer_chat_template",
+      "measured_context_budget"
+    ],
+    "runnable": true,
+    "measured": {
+      "tokenizer_available": true,
+      "max_context_tokens": 2048,
+      "max_output_tokens": 64,
+      "latency_ms": 32000,
+      "status": "measured"
+    }
+  }
+}

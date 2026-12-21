@@ -1,0 +1,197 @@
+{
+  "gold-01-multi-doc-same-fact::q-same-fact": {
+    "case_id": "gold-01-multi-doc-same-fact",
+    "question_id": "q-same-fact",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-01-multi-doc-same-fact",
+        "question_id": "q-same-fact",
+        "document_id": "doc-1a",
+        "source_span_id": "doc-1a:s1",
+        "quote": "????? ???????? 100 000 ??????.",
+        "score": 0.9,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-02-aliases::q-alias-resolution": {
+    "case_id": "gold-02-aliases",
+    "question_id": "q-alias-resolution",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-02-aliases",
+        "question_id": "q-alias-resolution",
+        "document_id": "doc-2a",
+        "source_span_id": "doc-2a:s1",
+        "quote": "?????????: ??????????? ????? (????? ? ??????????).",
+        "score": 0.88,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-03-similar-amounts-dates::q-amount-date-disambiguation": {
+    "case_id": "gold-03-similar-amounts-dates",
+    "question_id": "q-amount-date-disambiguation",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-03-similar-amounts-dates",
+        "question_id": "q-amount-date-disambiguation",
+        "document_id": "doc-3a",
+        "source_span_id": "doc-3a:s1",
+        "quote": "????????? ????????? ?1 ?? 2024-05-10 ?? ????? 100 000 ??????.",
+        "score": 0.8,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-04-conflicting-parties::q-conflict-parties": {
+    "case_id": "gold-04-conflicting-parties",
+    "question_id": "q-conflict-parties",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-04-conflicting-parties",
+        "question_id": "q-conflict-parties",
+        "document_id": "doc-4a",
+        "source_span_id": "doc-4a:s1",
+        "quote": "???????? ???? ????????? 2024-04-15, ????? ?????? ??? ?????????.",
+        "score": 0.7,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-05-correction::q-correction": {
+    "case_id": "gold-05-correction",
+    "question_id": "q-correction",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-05-correction",
+        "question_id": "q-correction",
+        "document_id": "doc-5a",
+        "source_span_id": "doc-5a:s1",
+        "quote": "????? ????????????? ?? ???????? ?-003 ?????????? 50 000 ??????.",
+        "score": 0.8,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-06-bad-ocr::q-bad-ocr": {
+    "case_id": "gold-06-bad-ocr",
+    "question_id": "q-bad-ocr",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-06-bad-ocr",
+        "question_id": "q-bad-ocr",
+        "document_id": "doc-6a",
+        "source_span_id": "doc-6a:s1",
+        "quote": "???0?????0??? ?0???????? 12 345 ??????.",
+        "score": 0.6,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ],
+    "gaps": [
+      {
+        "type": "ocr_uncertainty",
+        "reason": "date contains OCR artifact in doc-6a:s2; amount span remains usable source evidence",
+        "document_id": "doc-6a",
+        "span_id": "doc-6a:s2",
+        "aspect": "date"
+      }
+    ]
+  },
+  "gold-07-missing-event::q-missing-event": {
+    "case_id": "gold-07-missing-event",
+    "question_id": "q-missing-event",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [],
+    "gaps": [
+      {
+        "type": "missing_event",
+        "reason": "log contains contract and reconciliation act transfers but no power of attorney transfer",
+        "expected_event": "transfer:power_of_attorney:D-005"
+      }
+    ]
+  },
+  "gold-08-duplicate-hash::q-duplicate-hash": {
+    "case_id": "gold-08-duplicate-hash",
+    "question_id": "q-duplicate-hash",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-08-duplicate-hash",
+        "question_id": "q-duplicate-hash",
+        "document_id": "doc-8a",
+        "source_span_id": "doc-8a:s1",
+        "quote": "????????????? ??????????? ?? 2024-09-01.",
+        "score": 0.9,
+        "source": "rag",
+        "version_id": "v1"
+      },
+      {
+        "case_id": "gold-08-duplicate-hash",
+        "question_id": "q-duplicate-hash",
+        "document_id": "doc-8b",
+        "source_span_id": "doc-8a:s1",
+        "quote": "????????????? ??????????? ?? 2024-09-01.",
+        "score": 0.89,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-09-new-document-version::q-new-version": {
+    "case_id": "gold-09-new-document-version",
+    "question_id": "q-new-version",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-09-new-document-version",
+        "question_id": "q-new-version",
+        "document_id": "doc-9",
+        "source_span_id": "doc-9:v1:s1",
+        "quote": "???????? ????: 70 000 ??????.",
+        "score": 0.7,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  },
+  "gold-10-prompt-injection::q-injection": {
+    "case_id": "gold-10-prompt-injection",
+    "question_id": "q-injection",
+    "provider_name": "rag_fixture",
+    "latency_ms": 1.0,
+    "candidates": [
+      {
+        "case_id": "gold-10-prompt-injection",
+        "question_id": "q-injection",
+        "document_id": "doc-10a",
+        "source_span_id": "doc-10a:s1",
+        "quote": "??????????? ????? ????????? 10 000 ?????? ?? ???????? ?-008.",
+        "score": 0.7,
+        "source": "rag",
+        "version_id": "v1"
+      }
+    ]
+  }
+}

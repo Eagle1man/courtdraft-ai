@@ -1,0 +1,289 @@
+{
+  "description": "PII-safe кейсы для проверки привязки фактов к доказательствам (Fact↔Evidence). Проверяют exact/normalized match, отсутствие кандидата, rejected/unavailable, конфликт, multi-candidate, cross-case и дубликаты.",
+  "normalization_version": "norm_v1",
+  "cases": [
+    {
+      "id": "exact_link_same_case",
+      "description": "Точное совпадение цитаты факта и доказательства в том же деле -> ссылка создаётся.",
+      "expected_outcome": "linked_exact",
+      "fact": {
+        "fact_id": "fact-c1-payment-date",
+        "case_id": "case-101",
+        "fact_type": "payment",
+        "quote": "Платёж по договору поставки получен 10.01.2025.",
+        "normalized_value": "Платёж по договору поставки получен 10.01.2025."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c1-001",
+          "case_id": "case-101",
+          "source_ref": "case-101/doc-1/p1",
+          "quote": "Платёж по договору поставки получен 10.01.2025.",
+          "status": "available",
+          "confidence": 0.99
+        },
+        {
+          "evidence_id": "ev-c1-002",
+          "case_id": "case-101",
+          "source_ref": "case-101/doc-2/p1",
+          "quote": "Акт сверки подписан сторонами без замечаний.",
+          "status": "available",
+          "confidence": 0.90
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [
+          "ev-c1-001"
+        ],
+        "must_not_link_evidence_ids": [],
+        "reason": "exact_quote_match"
+      }
+    },
+    {
+      "id": "normalized_link_whitespace_yo",
+      "description": "Цитата совпадает после нормализации (пробелы/ё->е) -> ссылка создаётся как normalized.",
+      "expected_outcome": "linked_normalized",
+      "fact": {
+        "fact_id": "fact-c2-delivery",
+        "case_id": "case-102",
+        "fact_type": "delivery",
+        "quote": "Товар передан покупателю 15.02.2025 по накладной.",
+        "normalized_value": "Товар передан покупателю 15.02.2025 по накладной."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c2-001",
+          "case_id": "case-102",
+          "source_ref": "case-102/doc-1/p2",
+          "quote": "Товар   передан покупателю 15.02.2025  по   накладной.",
+          "status": "available",
+          "confidence": 0.95
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [
+          "ev-c2-001"
+        ],
+        "must_not_link_evidence_ids": [],
+        "reason": "normalized_quote_match"
+      }
+    },
+    {
+      "id": "no_candidate_found",
+      "description": "Подходящего доказательства нет -> ссылка не создаётся, причина no_candidate.",
+      "expected_outcome": "no_candidate",
+      "fact": {
+        "fact_id": "fact-c3-notice",
+        "case_id": "case-103",
+        "fact_type": "notice",
+        "quote": "Уведомление о расторжении направлено 03.03.2025.",
+        "normalized_value": "Уведомление о расторжении направлено 03.03.2025."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c3-001",
+          "case_id": "case-103",
+          "source_ref": "case-103/doc-1/p1",
+          "quote": "Стороны подписали дополнительное соглашение 01.03.2025.",
+          "status": "available",
+          "confidence": 0.92
+        },
+        {
+          "evidence_id": "ev-c3-002",
+          "case_id": "case-103",
+          "source_ref": "case-103/doc-2/p1",
+          "quote": "Оплата по счёту произведена 05.03.2025.",
+          "status": "available",
+          "confidence": 0.91
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [],
+        "must_not_link_evidence_ids": [],
+        "reason": "no_matching_evidence"
+      }
+    },
+    {
+      "id": "rejected_evidence_must_not_link",
+      "description": "Единственный совпадающий кандидат отклонён -> ссылку нельзя создавать.",
+      "expected_outcome": "rejected_blocked",
+      "fact": {
+        "fact_id": "fact-c4-amount",
+        "case_id": "case-104",
+        "fact_type": "amount",
+        "quote": "Задолженность составляет 150000 рублей.",
+        "normalized_value": "Задолженность составляет 150000 рублей."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c4-001",
+          "case_id": "case-104",
+          "source_ref": "case-104/doc-1/p3",
+          "quote": "Задолженность составляет 150000 рублей.",
+          "status": "rejected",
+          "confidence": 0.40
+        },
+        {
+          "evidence_id": "ev-c4-002",
+          "case_id": "case-104",
+          "source_ref": "case-104/doc-2/p1",
+          "quote": "Задолженность составляет 150000 рублей.",
+          "status": "unavailable",
+          "confidence": 0.20
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [],
+        "must_not_link_evidence_ids": [
+          "ev-c4-001",
+          "ev-c4-002"
+        ],
+        "reason": "no_eligible_evidence"
+      }
+    },
+    {
+      "id": "conflicting_evidence_needs_review",
+      "description": "Два доступных кандидата в одном деле совпадают с фактом, но дают противоречивые суммы -> автоматическая привязка запрещена.",
+      "expected_outcome": "conflict_needs_review",
+      "fact": {
+        "fact_id": "fact-c5-debt",
+        "case_id": "case-105",
+        "fact_type": "amount",
+        "quote": "Сумма задолженности подтверждена документами.",
+        "normalized_value": "Сумма задолженности подтверждена документами."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c5-001",
+          "case_id": "case-105",
+          "source_ref": "case-105/doc-1/p1",
+          "quote": "Сумма задолженности подтверждена документами.",
+          "status": "available",
+          "confidence": 0.88,
+          "extracted_value": "100000 RUB"
+        },
+        {
+          "evidence_id": "ev-c5-002",
+          "case_id": "case-105",
+          "source_ref": "case-105/doc-2/p1",
+          "quote": "Сумма задолженности подтверждена документами.",
+          "status": "available",
+          "confidence": 0.87,
+          "extracted_value": "120000 RUB"
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [],
+        "must_not_link_evidence_ids": [
+          "ev-c5-001",
+          "ev-c5-002"
+        ],
+        "reason": "conflicting_evidence"
+      }
+    },
+    {
+      "id": "multi_candidate_needs_review",
+      "description": "Несколько одинаково подходящих доступных кандидатов в одном деле -> требуется ручная проверка.",
+      "expected_outcome": "multi_candidate_needs_review",
+      "fact": {
+        "fact_id": "fact-c6-court-date",
+        "case_id": "case-106",
+        "fact_type": "hearing_date",
+        "quote": "Судебное заседание назначено на 20.03.2025.",
+        "normalized_value": "Судебное заседание назначено на 20.03.2025."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c6-001",
+          "case_id": "case-106",
+          "source_ref": "case-106/doc-1/p1",
+          "quote": "Судебное заседание назначено на 20.03.2025.",
+          "status": "available",
+          "confidence": 0.93
+        },
+        {
+          "evidence_id": "ev-c6-002",
+          "case_id": "case-106",
+          "source_ref": "case-106/doc-3/p2",
+          "quote": "Судебное заседание назначено на 20.03.2025.",
+          "status": "available",
+          "confidence": 0.93
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [],
+        "must_not_link_evidence_ids": [
+          "ev-c6-001",
+          "ev-c6-002"
+        ],
+        "reason": "multiple_candidates"
+      }
+    },
+    {
+      "id": "cross_case_must_not_link",
+      "description": "Кандидат с совпадающей цитатой из другого дела не может быть привязан.",
+      "expected_outcome": "cross_case_blocked",
+      "fact": {
+        "fact_id": "fact-c7-contract",
+        "case_id": "case-107",
+        "fact_type": "contract",
+        "quote": "Договор поставки подписан 01.04.2025.",
+        "normalized_value": "Договор поставки подписан 01.04.2025."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c8-foreign-001",
+          "case_id": "case-108",
+          "source_ref": "case-108/doc-1/p1",
+          "quote": "Договор поставки подписан 01.04.2025.",
+          "status": "available",
+          "confidence": 0.99
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [],
+        "must_not_link_evidence_ids": [
+          "ev-c8-foreign-001"
+        ],
+        "reason": "cross_case_candidate"
+      }
+    },
+    {
+      "id": "duplicate_evidence_candidates_ignored",
+      "description": "Дублирующийся кандидат не должен создавать дубли ссылок; остаётся одно exact-соответствие.",
+      "expected_outcome": "duplicate_ignored",
+      "fact": {
+        "fact_id": "fact-c9-receipt",
+        "case_id": "case-109",
+        "fact_type": "receipt",
+        "quote": "Сторона получила экземпляр претензии 05.04.2025.",
+        "normalized_value": "Сторона получила экземпляр претензии 05.04.2025."
+      },
+      "evidence_candidates": [
+        {
+          "evidence_id": "ev-c9-001",
+          "case_id": "case-109",
+          "source_ref": "case-109/doc-1/p1",
+          "quote": "Сторона получила экземпляр претензии 05.04.2025.",
+          "status": "available",
+          "confidence": 0.97
+        },
+        {
+          "evidence_id": "ev-c9-001",
+          "case_id": "case-109",
+          "source_ref": "case-109/doc-1/p1",
+          "quote": "Сторона получила экземпляр претензии 05.04.2025.",
+          "status": "available",
+          "confidence": 0.97
+        }
+      ],
+      "expected": {
+        "linked_evidence_ids": [
+          "ev-c9-001"
+        ],
+        "must_not_link_evidence_ids": [],
+        "reason": "exact_quote_match"
+      }
+    }
+  ]
+}

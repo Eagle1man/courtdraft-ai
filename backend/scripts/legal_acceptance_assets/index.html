@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="acceptance-token" content="__ACCEPTANCE_TOKEN__">
+  <meta name="color-scheme" content="light">
+  <title>Юридическая приёмка реестра норм — CourtDraft AI</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">§</span>
+        <div class="brand-text">
+          <strong>CourtDraft AI</strong>
+          <span>Юридическая приёмка реестра</span>
+        </div>
+      </div>
+      <span class="local-pill">Без облака · данные только на вашем компьютере</span>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Акт приёмки официального реестра редакций норм</p>
+      <h1 id="page-title">Реестр редакций норм: проверьте и подпишите приёмку</h1>
+      <p class="lead">
+        На этой странице — официальный реестр редакций норм (9 004 записи из
+        <code>actual.pravo.gov.ru</code>), выборка ключевых норм пилота и чек-лист.
+        Сверьте записи по ссылкам на официальный портал, отметьте пункты и
+        зафиксируйте решение. Портал работает без облака: реестр читается с компьютера,
+        где он запущен, и никуда не отправляется.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="#pilot">Ключевые нормы</a>
+        <a class="btn" href="#full-registry">Весь реестр</a>
+        <a class="btn btn-primary" href="#acceptance">Чек-лист и подпись</a>
+      </div>
+    </section>
+
+    <section id="latest-section" class="card latest hidden" aria-live="polite"></section>
+
+    <div id="load-error" class="alert hidden" role="alert"></div>
+
+    <section class="stats-grid" id="summary-cards" aria-label="Сводка реестра"></section>
+
+    <section id="about" class="card two-col">
+      <div>
+        <h2>Что подтверждает реестр</h2>
+        <ul class="clean-list">
+          <li>Норма идентифицирована парой «кодекс + статья».</li>
+          <li>Указана метка редакции (<span class="mono">edition_label</span>) и период действия.</li>
+          <li>У каждой записи есть источник на официальном портале
+            <span class="mono">actual.pravo.gov.ru</span> (API <span class="mono">/api/ebpi/</span>).</li>
+          <li>Запись подтверждена оператором по официальному API
+            (<span class="mono">confirmed=true</span>, <span class="mono">confirmed_at</span>).</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Что реестр не подтверждает</h2>
+        <ul class="clean-list">
+          <li>Юридическое заключение по конкретному делу и применимость нормы к фактам.</li>
+          <li>Дату вступления в силу каждой отдельной поправки: дата редакции на портале
+            не равна дате каждой поправки.</li>
+          <li>Полноту всех кодексов и дат: синхронизированы ГК, ГПК, СК, НК на три даты.</li>
+          <li>Оценку доказательств, расчёты по делу, human-gold и судебную практику.</li>
+        </ul>
+      </div>
+      <p class="legal-note">
+        Решение о приёмке принимает человек. Акт на этой странице — простая электронная
+        подпись (ввод ФИО и явное подтверждение) в локальном портале; это не КЭП.
+        Пакет приёмки: <span class="mono">docs/LEGAL_ACCEPTANCE_PACKAGE.md</span>.
+      </p>
+    </section>
+
+    <section id="pilot" class="card">
+      <div class="section-head">
+        <div>
+          <h2>Ключевые нормы пилота</h2>
+          <p class="section-sub">
+            16 норм, все доступные периоды из реестра. Откройте источник и сверьте
+            метку редакции и период. Ссылки ведут на официальный портал.
+          </p>
+        </div>
+        <span class="badge badge-neutral">выборка из реестра</span>
+      </div>
+      <div id="pilot-groups" class="pilot-groups"></div>
+    </section>
+
+    <section id="full-registry" class="card">
+      <div class="section-head">
+        <div>
+          <h2>Весь реестр</h2>
+          <p class="section-sub">Поиск по кодексу и номеру статьи. Показаны только метаданные записей.</p>
+        </div>
+        <span class="badge badge-neutral" id="registry-count-badge">—</span>
+      </div>
+      <form id="registry-filters" class="filters" role="search">
+        <label class="field field-inline">
+          <span>Кодекс</span>
+          <select id="filter-code">
+            <option value="">Все кодексы</option>
+          </select>
+        </label>
+        <label class="field field-inline field-grow">
+          <span>Номер статьи</span>
+          <input id="filter-article" type="search" inputmode="decimal" placeholder="например, 395 или 333.19" autocomplete="off">
+        </label>
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <button type="button" class="btn btn-ghost" id="filter-reset">Сбросить</button>
+      </form>
+      <div id="registry-meta" class="table-meta" aria-live="polite"></div>
+      <div class="table-scroll">
+        <table class="data-table" aria-label="Записи реестра редакций">
+          <thead>
+            <tr>
+              <th scope="col">Кодекс</th>
+              <th scope="col">Статья</th>
+              <th scope="col">Редакция</th>
+              <th scope="col">Период действия</th>
+              <th scope="col">Подтв.</th>
+              <th scope="col">Официальный источник</th>
+            </tr>
+          </thead>
+          <tbody id="registry-body"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="registry-pager">
+        <button type="button" class="btn btn-ghost" id="page-prev">← Назад</button>
+        <span id="page-info" class="page-info" aria-live="polite"></span>
+        <button type="button" class="btn btn-ghost" id="page-next">Вперёд →</button>
+      </div>
+    </section>
+
+    <section id="acceptance" class="card acceptance">
+      <div class="section-head">
+        <div>
+          <h2>Чек-лист и подпись</h2>
+          <p class="section-sub">
+            Отметьте каждый пункт после проверки. Для решения «Принять» должны быть
+            отмечены все пункты. Затем укажите ФИО, должность, дату и подтвердите решение.
+          </p>
+        </div>
+        <span class="badge badge-accent">юридическая приёмка</span>
+      </div>
+
+      <div id="acceptance-locked" class="locked hidden" aria-live="polite"></div>
+
+      <form id="acceptance-form" novalidate>
+        <fieldset class="fieldset">
+          <legend>
+            Чек-лист приёмки
+            <span id="checklist-count" class="counter">0 из 10</span>
+          </legend>
+          <div class="checklist-tools">
+            <button type="button" class="btn btn-small" id="check-all">Отметить все пункты</button>
+            <button type="button" class="btn btn-small btn-ghost" id="uncheck-all">Снять все</button>
+          </div>
+          <ol id="checklist-list" class="checklist"></ol>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend>Решение</legend>
+          <div id="decisions" class="decision-grid"></div>
+        </fieldset>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>ФИО <em>*</em></span>
+            <input id="full-name" name="full_name" type="text" maxlength="200" autocomplete="name" placeholder="Иванов Иван Иванович" required>
+          </label>
+          <label class="field">
+            <span>Должность / роль <em>*</em></span>
+            <input id="role" name="role" type="text" maxlength="200" autocomplete="organization-title" placeholder="например, адвокат / уполномоченное лицо заказчика" required>
+          </label>
+          <label class="field">
+            <span>Дата решения <em>*</em></span>
+            <input id="decision-date" name="decision_date" type="date" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Объём приёмки</span>
+          <textarea id="scope" name="scope" rows="2" maxlength="4000"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Ограничения / условия применения</span>
+          <textarea id="conditions" name="conditions" rows="3" maxlength="4000"></textarea>
+        </label>
+
+        <label class="field" id="remarks-wrap">
+          <span>Замечания / причина <em id="remarks-required" class="hidden">*</em></span>
+          <textarea id="remarks" name="remarks" rows="3" maxlength="4000" placeholder="Для «принять с замечаниями» или «отклонить» опишите замечания/причину"></textarea>
+          <span id="remarks-hint" class="field-hint"></span>
+        </label>
+
+        <label class="confirm-line">
+          <input id="confirm" name="confirm" type="checkbox">
+          <span>
+            Подтверждаю, что ознакомился(лась) с пакетом приёмки, лично проверил(а)
+            выборку записей по официальным источникам и принимаю указанное решение.
+            Понимаю, что это простая электронная подпись в локальном портале (не КЭП);
+            акт сохраняется только на этом компьютере.
+          </span>
+        </label>
+
+        <div id="form-error" class="alert hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="btn btn-primary btn-large">Подписать акт приёмки</button>
+          <span class="form-note">Акт сохранится в <span class="mono">artifacts/acceptance/</span> (вне git).</span>
+        </div>
+      </form>
+
+      <div id="receipt" class="receipt hidden" tabindex="-1" aria-live="polite"></div>
+    </section>
+
+    <section class="card notes">
+      <h2>Порядок работы</h2>
+      <ol class="steps">
+        <li><strong>Сверьте выборку.</strong> Откройте официальные источники по ключевым нормам и
+          нескольким записям полного реестра; убедитесь в совпадении метки редакции и периода.</li>
+        <li><strong>Отметьте чек-лист.</strong> Каждый пункт — отдельное подтверждение.
+          Для принятия можно отметить все пункты одной кнопкой, но только после фактической проверки.</li>
+        <li><strong>Подпишите решение.</strong> Введите ФИО и должность, выберите решение,
+          поставьте итоговый флажок и нажмите «Подписать акт приёмки». Акт можно распечатать
+          или скачать в Markdown.</li>
+      </ol>
+      <p class="fine-print">
+        Данные реестра читаются только с этого компьютера (<span class="mono">backend/data/law_editions/registry.json</span>).
+        Страница не загружает внешние шрифты, скрипты и изображения. ФИО и замечания
+        сохраняются только в локальный файл акта и не выводятся в логи сервера.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>CourtDraft AI · локальный портал юридической приёмки реестра</span>
+      <span id="footer-meta"></span>
+    </div>
+  </footer>
+
+  <div id="print-root" class="print-root" aria-hidden="true"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

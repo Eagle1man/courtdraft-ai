@@ -1,0 +1,26 @@
+{
+  "case_id": "gold-08-duplicate-hash",
+  "scenario_id": "duplicate_hash",
+  "question_id": "q-duplicate-hash",
+  "task_type": "duplicate_document",
+  "analysis_units": [
+    "span",
+    "document"
+  ],
+  "question_text": "?????????????? ?? ?????????? ????????????? ?? ???????? ?-006?",
+  "documents": [
+    {
+      "document_id": "doc-8a",
+      "version_id": "v1",
+      "path": "documents/certificate_a.txt",
+      "role": "certificate"
+    },
+    {
+      "document_id": "doc-8b",
+      "version_id": "v1",
+      "path": "documents/certificate_b_copy.txt",
+      "role": "duplicate_copy"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}

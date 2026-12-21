@@ -1,0 +1,86 @@
+{
+  "manifest_version": 1,
+  "generated_at": "2026-12-08",
+  "source": {
+    "path": "artifacts/kaggle/v15_bundle/eval",
+    "git_head": "acdeb912edffd9f43d3386c37fd87634ca0833ac",
+    "note": "Замороженный v6-вход Kaggle. artifacts/ в git не входит (.gitignore), поэтому коммит зафиксирован как точка отсчёта снятия манифеста; сами файлы восстанавливаются только из этого каталога или удалённого датасета."
+  },
+  "runtime_dir": "scripts/kaggle/v15_eval/runtime",
+  "file_count": 9,
+  "total_size_bytes": 149395,
+  "files": [
+    {
+      "name": "drtulu_parser.py",
+      "size": 3582,
+      "sha256": "655a63bdf5e8ae402b23c1c3b7322de0f15516f8e7e3c464c9ead7d6d66d23de",
+      "role": "parser"
+    },
+    {
+      "name": "eval_drtulu.py",
+      "size": 33640,
+      "sha256": "35a7544b1315b165b2337ed9e5ee27ee4d851e635a91b337e58a117eda6d3de2",
+      "role": "runner"
+    },
+    {
+      "name": "kaggle_eval.py",
+      "size": 9242,
+      "sha256": "13bbd4c7a8db3ee83b1a03c768ab57046233e5ba3c015c9e1a9c203ca8d4e909",
+      "role": "entrypoint"
+    },
+    {
+      "name": "metrics.py",
+      "size": 13256,
+      "sha256": "5747aa31fb2ef5020f8bd80b2d65e003ae31f6963eecbd5ab8ad12a16a5450a4",
+      "role": "legacy_metrics"
+    },
+    {
+      "name": "metrics_v15.py",
+      "size": 24404,
+      "sha256": "4570c4a12c719c8b9a3d1b6259921fbb2482b3e4fa1476a7bc2380aa7dcb03bb",
+      "role": "metrics"
+    },
+    {
+      "name": "norm_corpus.py",
+      "size": 6365,
+      "sha256": "b20ac864e0202085464bc04659e0d9a9b34785a87cd052bac3194a7b713e8d38",
+      "role": "corpus_normalization"
+    },
+    {
+      "name": "real_generator.py",
+      "size": 29102,
+      "sha256": "8dd16568158eab3e581c2a388485cd8463fcec2ed2f4dc5236c7563f462cf6c7",
+      "role": "generator"
+    },
+    {
+      "name": "v15_variants.py",
+      "size": 20126,
+      "sha256": "fdfbb273cb07de77c33eeaef45ea0704a2aa71f95900ac074a9b623d7b92e095",
+      "role": "variants"
+    },
+    {
+      "name": "webterminal.py",
+      "size": 9678,
+      "sha256": "deb773181a9aacaaec35b8e7e10dd9196bfa5f3debe0964989b53b923132bc30",
+      "role": "tool_terminal"
+    }
+  ],
+  "known_drift": [
+    {
+      "name": "v15_variants.py",
+      "stale_path": "artifacts/eval_bundle/eval/v15_variants.py",
+      "stale_size": 19768,
+      "stale_sha256": "13a14c51409ce9445f80e6430be50d48a0c4519c1fcdd30592a8da78649b7d6a",
+      "effective_path": "scripts/kaggle/v15_eval/bundle_overlay/eval/v15_variants.py",
+      "effective_size": 20126,
+      "effective_sha256": "fdfbb273cb07de77c33eeaef45ea0704a2aa71f95900ac074a9b623d7b92e095",
+      "reason": "Архивный eval_bundle отстал от overlay: package.py копирует bundle_overlay поверх staging, поэтому на Kaggle уехала overlay-версия. Runtime-копия равна overlay, а не архиву; тест test_eval_v15_report.py до сих пор грузит архивную версию."
+    }
+  ],
+  "reproduce": {
+    "regenerate_command": "python -c \"from pathlib import Path; src=Path('artifacts/kaggle/v15_bundle/eval'); dst=Path('scripts/kaggle/v15_eval/runtime'); dst.mkdir(parents=True, exist_ok=True); [(dst/p.name).write_bytes(p.read_bytes()) for p in sorted(src.glob('*.py'))]\"",
+    "sha256_check_command": "python -c \"import hashlib,json; from pathlib import Path; root=Path('scripts/kaggle/v15_eval/runtime'); m=json.loads((root/'MANIFEST.json').read_text(encoding='utf-8')); bad=[f['name'] for f in m['files'] if (root/f['name']).stat().st_size!=f['size'] or hashlib.sha256((root/f['name']).read_bytes()).hexdigest()!=f['sha256']]; print('OK' if not bad else bad); raise SystemExit(bool(bad))\"",
+    "verify_command": "cd backend; python -m pytest tests/test_v15_runtime_manifest.py -q",
+    "note": "Команды выполняются из корня репозитория (кроме verify_command, который переходит в backend). Копирование побайтовое: read_bytes/write_bytes, без текстового конвейера."
+  }
+}

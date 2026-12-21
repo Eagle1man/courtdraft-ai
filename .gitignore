@@ -1,0 +1,209 @@
+# ── Python ────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ── Тесты и покрытие ──────────────────────────────────────────────────────
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ── Логи ──────────────────────────────────────────────────────────────────
+*.log
+logs/
+.logs/
+*.out.log
+*.err.log
+
+# ── Конфигурация (п.44, п.61: секреты не в репозитории) ───────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+# Сырые ключи и зашифрованные соответствия ПДн не попадают в git даже при
+# нестандартном STORAGE_DIR.
+*.key
+*.vault
+
+# ── Данные и документы дел ────────────────────────────────────────────────
+# Материалы дел не должны попадать в репозиторий: это персональные данные.
+data/cases/
+!data/cases/.gitkeep
+data/feedback/
+data/learning/
+# Трассы оркестратора (M4): хеши и статусы, но каталог вне git.
+data/runs/
+# Append-only аудит (M5): идентификаторы и статусы, вне git.
+data/audit/
+data/demo/generated/
+uploads/
+*.pdf
+*.docx
+# Выгрузки Excel (таблица эталонов релевантности и подобные) могут содержать
+# данные дел: в репозиторий не входят.
+*.xlsx
+# Отчёты проекта — служебные документы, в отличие от материалов дел
+!docs/report-mvp.docx
+!docs/for-rector.docx
+!docs/Итог-ТЗ-и-график-CourtDraft-AI.docx
+# Презентация для юриста: только проверенные метрики и скриншоты демо-дела.
+!docs/PRESENTATION.pdf
+
+# Служебные файлы перенаправления вывода при фоновых прогонах демо
+backend/.demo*.out
+backend/.demo*.err
+backend/.ui*.out
+backend/.ui*.err
+backend/.e2e*.out
+backend/.e2e*.err
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+
+# ── Frontend ──────────────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+npm-debug.log*
+yarn-error.log*
+
+# ── IDE и ОС ──────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Прочее ────────────────────────────────────────────────────────────────
+*.tmp
+*.bak
+.qmd/
+.claude/settings.local.json
+
+# Результат прошлого прогона демо: бэкап, который не нужен в репозитории
+data/demo/output/.previous/
+
+# Обезличенное реальное решение: лицензия корпуса не разрешает публикацию
+data/demo/real/
+
+
+# Оценочная ведомость юриста (scripts/eval_harness.py): содержит фрагменты
+# материалов и решений дела — по тем же правилам, что и data/demo/real/.
+data/eval/
+
+# Артефакты прогонов (диагностика генерации, собранный датасет этапа 6):
+# фрагменты реальных решений и 37 МБ выгрузок. На машине остаются,
+# в репозиторий не идут.
+artifacts/
+
+# Временные файлы проверок (scripts/tmp_*): зонды, выгрузки, отчёты
+# прогонов. В репозиторий не идут — иначе случайный коммит уносит
+# в публичный снимок отладочный мусор.
+scripts/tmp_*
+backend/tmp_*
+/_tmp_*.py
+/tmp_*.py
+
+# Отчёт по ремонту REAL-01 (REAL01_REPAIR_REPORT.md): цитирует фрагменты
+# реального решения и локальные пути рабочей машины — по тем же правилам,
+# что и data/demo/real/. В репозиторий не входит.
+REAL01_REPAIR_REPORT.md
+
+# Архив гипотез QD-Court (Этапы 4-6 ТЗ): рабочие данные поиска,
+# в репозиторий не входят.
+data/exploration/
+# Внешние датасеты (sud-resh-benchmark и др.) — вне git.
+data/external/
+
+# Обучающая выборка, собранная из решений корпуса. Файлы производные
+# от реальных решений, поэтому под тем же правилом: в репозиторий не
+# попадают. Сама выборка и отчёт о её составе остаются на машине.
+data/lora/
+
+# Индекс резолютивных частей корпуса: производный от реальных решений
+# и сам корпус весом в гигабайты. На машине остаётся, в репозиторий не
+# попадает.
+data/corpus_index/
+data/corpus_index_full/
+data/index_smoke/
+data/index_smoke2/
+
+# Языковые модели Tesseract (rus/eng/osd, ~18 МБ): ставятся локально,
+# в репозиторий не входят. Каталог указывается через OCR_TESSDATA_DIR.
+backend/.tessdata/
+
+# Кэш ответов модели (SQLite): локальный, в репозиторий не входит.
+backend/.cache/
+
+# Сгенерированный набор для дообучения и веса моделей: воспроизводятся
+# скриптом build_injection_dataset.py, в репозиторий не входят.
+data/injection_guard/
+/models/
+
+# Машинный перевод открытого набора (xTRam1, MIT): воспроизводится
+# scripts/translate_injection_data.py, в репозиторий не входит.
+data/translated_injections.jsonl
+
+# Нарезка реальных обезличенных абзацев: локальная, в git не входит.
+data/real_benign_fragments.jsonl
+
+# Тексты законов: скачанные файлы источников, из которых собран PDF и иные выгрузки.
+# Скачиваются скриптом build_law_index.py --download, в git не входят.
+backend/data/laws/sources/
+
+# Локальный векторный индекс (Qdrant и временные файлы).
+data/qdrant/
+
+# Установщик: артефакты сборки и бинарники
+installer/stage/
+installer/dist/
+installer/.build-venv/
+installer/vendor/*.exe
+installer/vendor/*.zip
+installer/vendor/*.msi
+installer/vendor/*.gguf
+
+# ── Оценка релевантности выдержек ─────────────────────────────────────────
+# Тексты реальных решений, benchmark.json и отчёты прогонов производны от
+# материалов дел и содержат персональные данные. Только локально, не в git.
+data/relevance/
+reports/*.json
+artifacts/*.json
+relevance-report*.json
+
+# ── Токены внешних сервисов ───────────────────────────────────────────────
+# Даже при нестандартном каталоге выгрузки токен не должен попасть в git.
+kaggle.json
+access_token
+
+# ── Синтетический корпус уголовного дела ──────────────────────────────────
+# Генерируется backend/scripts/gen_criminal_corpus.py, воспроизводится по seed,
+# объёмный: в репозиторий не входит.
+data/criminal_bench/
+!data/criminal_bench/.gitkeep
+
+data/gold/
+data/gold_archived/
+data/distillation/
+
+# рабочие отчёты с фрагментами дел
+analysis/PII_REMEDIATION.md
+analysis/audits/AUDIT_AMOUNT_LEAK.md

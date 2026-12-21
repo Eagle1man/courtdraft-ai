@@ -1,0 +1,26 @@
+{
+  "case_id": "gold-01-multi-doc-same-fact",
+  "scenario_id": "multi_doc_same_fact",
+  "question_id": "q-same-fact",
+  "task_type": "multi_doc_same_fact",
+  "analysis_units": [
+    "assertion",
+    "span"
+  ],
+  "question_text": "????? ????? ???????? ???????????? ????????????",
+  "documents": [
+    {
+      "document_id": "doc-1a",
+      "version_id": "v1",
+      "path": "documents/doc_a.txt",
+      "role": "contract"
+    },
+    {
+      "document_id": "doc-1b",
+      "version_id": "v1",
+      "path": "documents/doc_b.txt",
+      "role": "act"
+    }
+  ],
+  "gold_labels_path": "annotations/gold_labels.json"
+}
